@@ -176,8 +176,11 @@ editing an application that is under review (409), reviewing another class's app
 
 ## 13. Teaching approach (defense preparation)
 
-- Every source file is commented so each line or small block has a plain-English explanation.
-- A daily note in `docs/learning/` explains the day's files line by line, with a 5-question self-quiz.
+- Source files stay clean and professional: a short header or Javadoc on each class and public
+  method, plus a brief comment only where the logic is not obvious. No tutorial-style comments.
+- Code stays simple and conventional (Controller → Service → Mapper, small methods, clear names)
+  so any file can be read and explained without extra notes.
+- Sam studies each day's code as it is written, so every file can be explained during the defense.
 - Before the defense: a rehearsal of random-file questions and two live micro-edits
   (e.g. change max file size, change ranking sort order).
 
