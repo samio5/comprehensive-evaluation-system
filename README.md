@@ -21,10 +21,77 @@ Student · Class Representative · Advisor / Instructor · Administrator
 
 ## Project status
 
-Planning — see [design](docs/superpowers/specs/2026-12-15-student-evaluation-system-design.md),
-[requirements](docs/requirements/01-requirements-analysis.md) and
-[roadmap](docs/superpowers/plans/2026-12-15-roadmap.md).
+Design complete; backend foundation (login with JWT) working. See
+[design spec](docs/superpowers/specs/2026-12-15-student-evaluation-system-design.md),
+[requirements](docs/requirements/01-requirements-analysis.md),
+[ER diagram](docs/design/01-er-diagram.md), [flowcharts](docs/design/02-flowcharts.md),
+[wireframes](docs/design/03-wireframes.md) and [roadmap](docs/superpowers/plans/2026-12-15-roadmap.md).
 
 ## Setup
 
-Setup steps, the database script and test accounts will be added as the system is built.
+### Requirements
+
+- JDK 21
+- MySQL 8.0.16 or newer
+- Node.js 22 (frontend, added later)
+
+Maven does not need to be installed: the backend includes the Maven wrapper (`mvnw`, `mvnw.cmd`).
+
+### 1. Create the database
+
+```bash
+mysql -u root -p < sql/schema.sql   # creates database student_eval and all tables
+mysql -u root -p < sql/seed.sql     # organization, rules, test accounts and demo records
+```
+
+Running `schema.sql` again drops and recreates the database.
+
+### 2. Start the backend
+
+```bash
+cd backend
+./mvnw spring-boot:run          # Windows: mvnw.cmd spring-boot:run
+```
+
+The API runs on <http://localhost:8080>. Database settings default to
+`jdbc:mysql://localhost:3306/student_eval`, user `root`, password `root`. Change them with
+environment variables:
+
+| Variable | Default |
+|---|---|
+| `DB_URL` | `jdbc:mysql://localhost:3306/student_eval?...` |
+| `DB_USERNAME` | `root` |
+| `DB_PASSWORD` | `root` |
+| `JWT_SECRET` | development value; at least 32 characters |
+
+Windows PowerShell example: `$env:DB_PASSWORD="your-password"; .\mvnw.cmd spring-boot:run`
+
+### 3. Run the tests
+
+```bash
+cd backend
+./mvnw test        # uses an in-memory H2 database, MySQL is not needed
+```
+
+### Quick check
+
+```bash
+curl -X POST http://localhost:8080/api/auth/login \
+     -H "Content-Type: application/json" \
+     -d '{"username":"student","password":"123456"}'
+```
+
+## Test accounts
+
+All passwords are `123456`.
+
+| Username | Role | Scope |
+|---|---|---|
+| `admin` | Administrator | all data |
+| `advisor` | Advisor | classes 2024 Computer Science 1 and 2 |
+| `advisor2` | Advisor | class 2024 Software Engineering 1 |
+| `rep` | Class Representative | 2024 Computer Science 1 |
+| `student` | Student | 2024 Computer Science 1 |
+
+More demo accounts (`rep2`, `rep3`, `stu1003`, `stu1004`, `stu2002`, `stu2003`, `stu3002`, `stu3003`)
+are listed in `sql/seed.sql`.
