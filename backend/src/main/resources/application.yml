@@ -1,0 +1,30 @@
+# Local defaults. Override with environment variables (DB_URL, DB_USERNAME, DB_PASSWORD, JWT_SECRET).
+server:
+  port: 8080
+
+spring:
+  application:
+    name: evaluation
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${DB_URL:jdbc:mysql://localhost:3306/student_eval?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&characterEncoding=utf8}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 20MB
+  jackson:
+    time-zone: Asia/Shanghai
+    date-format: yyyy-MM-dd HH:mm:ss
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+
+jwt:
+  # At least 32 characters. Use a different value in production.
+  secret: ${JWT_SECRET:local-development-secret-change-me-0123456789}
+  expiration-hours: 8
