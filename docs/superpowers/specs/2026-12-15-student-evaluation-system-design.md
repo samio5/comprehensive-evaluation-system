@@ -75,7 +75,8 @@ MySQL 8 (database: student_eval)
 Bean Validation, EasyExcel, springdoc-openapi (Swagger UI), JUnit 5 + Mockito, H2 in MySQL mode for
 automated tests only.
 
-**Frontend stack:** React 18, Vite, React Router, Axios, Tailwind CSS, shadcn/ui, ECharts.
+**Frontend stack:** React 19, Vite, React Router, Axios, Tailwind CSS 4, shadcn/ui, ECharts.
+(React 19 instead of 18: the current shadcn/ui components are written for React 19.)
 
 **Backend package layout** (`com.sam.evaluation`):
 `config/` (security, CORS, MyBatis), `security/` (JWT filter, current-user helper),

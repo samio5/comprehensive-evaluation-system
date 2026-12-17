@@ -13,7 +13,7 @@ calculates each student's total score and class/major ranking, with Excel export
 |---|---|
 | Backend | Java 21, Spring Boot 3, Spring Security + JWT, MyBatis-Plus |
 | Database | MySQL 8 |
-| Frontend | React 18, Vite, JavaScript, Tailwind CSS, shadcn/ui, ECharts |
+| Frontend | React 19, Vite, JavaScript, Tailwind CSS 4, shadcn/ui, ECharts |
 
 ## Roles
 
@@ -21,7 +21,8 @@ Student · Class Representative · Advisor / Instructor · Administrator
 
 ## Project status
 
-Design complete; backend foundation (login with JWT) working. See
+Design complete. Working so far: login with JWT for all four roles, admin API for majors, classes,
+users and advisor-class assignments, and the React app shell (login page, role-based menu). See
 [design spec](docs/superpowers/specs/2026-12-15-student-evaluation-system-design.md),
 [requirements](docs/requirements/01-requirements-analysis.md),
 [ER diagram](docs/design/01-er-diagram.md), [flowcharts](docs/design/02-flowcharts.md),
@@ -33,7 +34,7 @@ Design complete; backend foundation (login with JWT) working. See
 
 - JDK 21
 - MySQL 8.0.16 or newer
-- Node.js 22 (frontend, added later)
+- Node.js 22 or newer (frontend)
 
 Maven does not need to be installed: the backend includes the Maven wrapper (`mvnw`, `mvnw.cmd`).
 
@@ -66,7 +67,18 @@ environment variables:
 
 Windows PowerShell example: `$env:DB_PASSWORD="your-password"; .\mvnw.cmd spring-boot:run`
 
-### 3. Run the tests
+### 3. Start the frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open <http://localhost:5173> and log in with one of the test accounts below. The Vite dev server
+forwards every `/api` request to the backend on port 8080, so start the backend first.
+
+### 4. Run the tests
 
 ```bash
 cd backend
