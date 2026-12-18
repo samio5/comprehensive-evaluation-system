@@ -6,6 +6,10 @@ spring:
     url: jdbc:h2:mem:eval-${random.uuid};MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
     username: sa
     password:
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 20MB
   sql:
     init:
       mode: always
@@ -21,3 +25,7 @@ mybatis-plus:
 jwt:
   secret: test-secret-key-that-is-long-enough-for-hs256
   expiration-hours: 8
+
+app:
+  # Uploaded files of the tests go to a temporary folder.
+  upload-dir: ${java.io.tmpdir}/evaluation-test-uploads

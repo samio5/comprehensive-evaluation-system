@@ -28,3 +28,7 @@ jwt:
   # At least 32 characters. Use a different value in production.
   secret: ${JWT_SECRET:local-development-secret-change-me-0123456789}
   expiration-hours: 8
+
+app:
+  # Folder for uploaded proof files, relative to the working directory unless absolute.
+  upload-dir: ${UPLOAD_DIR:uploads}

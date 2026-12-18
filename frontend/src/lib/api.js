@@ -46,3 +46,26 @@ api.interceptors.response.use(
     return Promise.reject(new ApiError(status, message))
   },
 )
+
+/**
+ * Opens a protected file (e.g. a proof PDF) in a new tab. The file is fetched with the login token
+ * and shown from a temporary blob URL, because a plain link would not send the token.
+ */
+export async function openProtectedFile(url) {
+  // Open the tab right away (inside the click), otherwise the browser may block it as a pop-up.
+  const tab = window.open('', '_blank')
+  try {
+    const response = await axios.get(`/api${url}`, {
+      responseType: 'blob',
+      headers: { Authorization: `Bearer ${localStorage.getItem(TOKEN_KEY)}` },
+    })
+    const blobUrl = URL.createObjectURL(response.data)
+    if (tab) tab.location.href = blobUrl
+    // The tab has loaded the file by then; free the memory a minute later.
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000)
+  } catch (error) {
+    tab?.close()
+    const status = error.response?.status ?? 0
+    throw new ApiError(status, status === 403 ? 'You do not have access to this file.' : 'The file could not be opened.')
+  }
+}
