@@ -32,6 +32,13 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  /* Status colours for application badges (pending, returned, approved). */
+  --info: oklch(0.93 0.04 250);
+  --info-foreground: oklch(0.42 0.15 255);
+  --warning: oklch(0.95 0.06 85);
+  --warning-foreground: oklch(0.47 0.11 60);
+  --success: oklch(0.94 0.05 155);
+  --success-foreground: oklch(0.42 0.11 155);
 }
 
 .dark {
@@ -61,6 +68,12 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+  --info: oklch(0.3 0.07 255);
+  --info-foreground: oklch(0.85 0.08 250);
+  --warning: oklch(0.32 0.06 70);
+  --warning-foreground: oklch(0.88 0.1 85);
+  --success: oklch(0.3 0.06 155);
+  --success-foreground: oklch(0.85 0.1 155);
 }
 
 @theme inline {
@@ -94,6 +107,12 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
 }
 
 @layer base {

@@ -9,10 +9,20 @@ import HomePage from '@/pages/HomePage'
 import LoginPage from '@/pages/LoginPage'
 import NotFoundPage from '@/pages/NotFoundPage'
 import PlaceholderPage from '@/pages/PlaceholderPage'
+import CategoriesPage from '@/pages/admin/CategoriesPage'
+import ClassesPage from '@/pages/admin/ClassesPage'
+import MajorsPage from '@/pages/admin/MajorsPage'
+import PeriodsPage from '@/pages/admin/PeriodsPage'
+import UsersPage from '@/pages/admin/UsersPage'
 
 /** Pages that are already built. Every other menu entry shows a placeholder for now. */
 const PAGES = {
   '/': HomePage,
+  '/admin/majors': MajorsPage,
+  '/admin/classes': ClassesPage,
+  '/admin/users': UsersPage,
+  '/admin/categories': CategoriesPage,
+  '/admin/periods': PeriodsPage,
 }
 
 /**
