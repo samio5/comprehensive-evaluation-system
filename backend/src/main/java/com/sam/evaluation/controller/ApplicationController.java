@@ -6,6 +6,7 @@ import com.sam.evaluation.dto.ApplicationDetail;
 import com.sam.evaluation.dto.ApplicationRequest;
 import com.sam.evaluation.dto.ApplicationView;
 import com.sam.evaluation.service.ApplicationService;
+import com.sam.evaluation.service.AttachmentService;
 import com.sam.evaluation.security.SecurityUtils;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -28,9 +29,11 @@ import java.util.List;
 public class ApplicationController {
 
     private final ApplicationService applicationService;
+    private final AttachmentService attachmentService;
 
-    public ApplicationController(ApplicationService applicationService) {
+    public ApplicationController(ApplicationService applicationService, AttachmentService attachmentService) {
         this.applicationService = applicationService;
+        this.attachmentService = attachmentService;
     }
 
     @GetMapping("/mine")
@@ -57,7 +60,7 @@ public class ApplicationController {
 
     @DeleteMapping("/{id}")
     public Result<Void> delete(@PathVariable Long id) {
-        applicationService.delete(SecurityUtils.currentUser(), id);
+        attachmentService.deleteFiles(applicationService.delete(SecurityUtils.currentUser(), id));
         return Result.ok();
     }
 
