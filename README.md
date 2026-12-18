@@ -21,8 +21,10 @@ Student · Class Representative · Advisor / Instructor · Administrator
 
 ## Project status
 
-Design complete. Working so far: login with JWT for all four roles, admin API for majors, classes,
-users and advisor-class assignments, and the React app shell (login page, role-based menu). See
+Design complete. Working so far: login with JWT for all four roles; admin pages for majors, classes,
+users and advisor-class assignments, categories and rules, and evaluation periods; students can
+create bonus applications with proof files (PDF, JPG, PNG), save drafts, submit them and follow
+their status and review history. See
 [design spec](docs/superpowers/specs/2026-12-15-student-evaluation-system-design.md),
 [requirements](docs/requirements/01-requirements-analysis.md),
 [ER diagram](docs/design/01-er-diagram.md), [flowcharts](docs/design/02-flowcharts.md),
@@ -64,6 +66,7 @@ environment variables:
 | `DB_USERNAME` | `root` |
 | `DB_PASSWORD` | `root` |
 | `JWT_SECRET` | development value; at least 32 characters |
+| `UPLOAD_DIR` | `uploads` (folder for proof files, created on first upload) |
 
 Windows PowerShell example: `$env:DB_PASSWORD="your-password"; .\mvnw.cmd spring-boot:run`
 
