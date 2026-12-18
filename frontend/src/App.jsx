@@ -14,10 +14,15 @@ import ClassesPage from '@/pages/admin/ClassesPage'
 import MajorsPage from '@/pages/admin/MajorsPage'
 import PeriodsPage from '@/pages/admin/PeriodsPage'
 import UsersPage from '@/pages/admin/UsersPage'
+import ApplicationDetailPage from '@/pages/student/ApplicationDetailPage'
+import ApplicationFormPage from '@/pages/student/ApplicationFormPage'
+import MyApplicationsPage from '@/pages/student/MyApplicationsPage'
 
 /** Pages that are already built. Every other menu entry shows a placeholder for now. */
 const PAGES = {
   '/': HomePage,
+  '/applications': MyApplicationsPage,
+  '/applications/new': ApplicationFormPage,
   '/admin/majors': MajorsPage,
   '/admin/classes': ClassesPage,
   '/admin/users': UsersPage,
@@ -51,6 +56,16 @@ export default function App() {
                   />
                 )
               })}
+              {/* Pages reached from other pages, not from the menu. The server checks access to each application. */}
+              <Route path="/applications/:id" element={<ApplicationDetailPage />} />
+              <Route
+                path="/applications/:id/edit"
+                element={
+                  <RequireAuth roles={['STUDENT', 'CLASS_REP']}>
+                    <ApplicationFormPage />
+                  </RequireAuth>
+                }
+              />
               <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Route>
