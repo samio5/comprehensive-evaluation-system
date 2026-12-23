@@ -205,7 +205,9 @@ class ScoreEntryControllerTest extends ApiTestSupport {
         for (String points : List.of("0", "-1", "1.001", "10000", "word")) {
             postAs("advisor", DEDUCTIONS + CLASS_ONE, deduction(4, 3, points, "Reason")).andExpect(status().isBadRequest());
         }
-        postAs("advisor", DEDUCTIONS + CLASS_ONE, deduction(4, 3, "1", "  ")).andExpect(status().isBadRequest());
+        for (String reason : List.of("  ", "\u2003", "\u00a0", "\u202f", "\u2003\t\u00a0")) {
+            postAs("advisor", DEDUCTIONS + CLASS_ONE, deduction(4, 3, "1", reason)).andExpect(status().isBadRequest());
+        }
         postAs("advisor", DEDUCTIONS + CLASS_ONE, deduction(4, 3, "1", "a".repeat(256))).andExpect(status().isBadRequest());
         for (int category : List.of(1, 2, 4)) {
             postAs("advisor", DEDUCTIONS + CLASS_ONE, deduction(4, category, "1", "Reason")).andExpect(status().isBadRequest());

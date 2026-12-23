@@ -4,11 +4,12 @@ Start with [project status](PROJECT_STATUS.md), [test results](TEST_RESULTS.md),
 
 ## Milestone 2 on 2026-12-23
 
-- Fast-forwarded local `main` to `fd45cd3` after confirming the M1 merge on GitHub. Published M2 on `feature/score-entry` under Sam's existing repository author identity. [Open PR 5](https://github.com/samio5/comprehensive-evaluation-system/pull/5)
+- Fast-forwarded local `main` to `fd45cd3` after confirming the M1 merge on GitHub. Published M2 on `feature/score-entry` under Sam's existing repository author identity. GitHub records the merge status. [PR 5](https://github.com/samio5/comprehensive-evaluation-system/pull/5)
 - Advisors and administrators can save base academic scores, import the scoped workbook and add disciplinary deductions. The active period is selected by default. Imports apply all valid changes in one transaction, require explicit replacement of different saved values and preserve the actor on identical retries. Deductions preserve earlier records.
 - The application and regression revision `a00b03e` passed 115 Maven/H2 tests, frontend lint and build, and M2 and M1 browser and REST workflows on disposable MySQL 8. See the [verification record](TEST_RESULTS.md).
 - GitHub Actions passed **Backend Maven Verify** and **Frontend Lint and Build** on PR head `a00b03e`. GitHub publishes results for the current PR head in the Checks tab. [Verified run](https://github.com/samio5/comprehensive-evaluation-system/actions/runs/51392001250) · [Current PR checks](https://github.com/samio5/comprehensive-evaluation-system/pull/5/checks)
 - The disposable run used MySQL port 33308 and separate proof storage. The API, Vite and MySQL listeners were stopped. Local verification logs and test uploads are under `%TEMP%\ces-m2-fd45cd3-2a4658bf559e6`.
+- Final review caught and fixed a deduction reason validation gap for Unicode whitespace. All 115 Maven/H2 tests and the M2 MySQL REST and Chrome suite passed again. Final review logs and separate proof storage are under `%TEMP%\ces-m2-final-review-6a87316015016`.
 
 ## Milestone 1 on 2026-12-23
 

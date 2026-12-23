@@ -2,7 +2,7 @@
 
 ## Milestone 2 on 2026-12-23
 
-Application and regression revision [`a00b03e`](https://github.com/samio5/comprehensive-evaluation-system/commit/a00b03e) was tested on Windows with Java 21.0.13.1, MySQL 8.0.46, Node 26.1.0, npm 11.13.0, Python 3.12.4, Playwright 1.66.1 and Chrome 159.0.8154.113. [Open PR 5](https://github.com/samio5/comprehensive-evaluation-system/pull/5)
+Application and regression revision [`a00b03e`](https://github.com/samio5/comprehensive-evaluation-system/commit/a00b03e) was tested on Windows with Java 21.0.13.1, MySQL 8.0.46, Node 26.1.0, npm 11.13.0, Python 3.12.4, Playwright 1.66.1 and Chrome 159.0.8154.113. [PR 5](https://github.com/samio5/comprehensive-evaluation-system/pull/5)
 
 | Check | Observed result |
 | --- | --- |
@@ -18,9 +18,13 @@ The workbook uses EasyExcel 4.0.3 with its Apache POI dependency pinned to 6.0.1
 
 To reproduce, prepare the disposable stack below and substitute MySQL port 33308. With the seed's demo password in `CES_TEST_PASSWORD`, run `python -B tests/m2_score_entry.py` followed by `python -B tests/m1_review.py` from the repository root. Both suites make persistent changes in the disposable instance. Use a fresh seed for repeat M2 runs.
 
+### M2 final review on 2026-12-23
+
+A focused test reproduced a 200 response for a deduction reason consisting of an em space. The validation fix requires a non-whitespace character using the Unicode whitespace rules. The full Maven wrapper run passed all 115 H2 tests. The M2 REST and Chrome suite passed on a fresh MySQL 8.0.46 instance, including the new direct API check for a whitespace-only reason. The MySQL data directory, port and version were confirmed before loading the schema and seed. The API used separate proof storage. [Final PR checks](https://github.com/samio5/comprehensive-evaluation-system/pull/5/checks)
+
 ### M2 AI Usage Log entry
 
-Codex implemented the scoped Java APIs, workbook validation and atomic import, React score and deduction screens, tests and GitHub Actions workflow. During verification it corrected row-error assertions, a workbook fixture's XML namespace, and browser locators that matched the unsaved badge or looked for a portaled option inside the dialog. It reran the tests on Java 21, disposable MySQL and Chrome, and recorded the results for Sam's review. Sam's independent review and peer testing remain pending.
+Codex implemented the scoped Java APIs, workbook validation and atomic import, React score and deduction screens, tests and GitHub Actions workflow. During verification it corrected row-error assertions, a workbook fixture's XML namespace, and browser locators that matched the unsaved badge or looked for a portaled option inside the dialog. In final review, Codex reproduced and fixed Unicode-whitespace deduction validation, then reran the tests on Java 21, disposable MySQL and Chrome. Sam's independent review and peer testing remain pending.
 
 ## Milestone 1 on 2026-12-23
 

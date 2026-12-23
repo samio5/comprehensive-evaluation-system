@@ -127,8 +127,8 @@ def rest_scope(playwright, admin, advisor):
         check(advisor.get(SCORES + selection(1, 99999)), 404)
         for value in (-0.01, 100.01, "88.256", "malformed"):
             check(save_score(advisor, 1, 1, 5, value), 400)
-        for request in (deduction(5, points=0), deduction(5, points="1.005"),
-                        deduction(5, category=4), deduction(5, reason="   ")):
+        for request in (deduction(5, points=0), deduction(5, points="1.005"), deduction(5, category=4),
+                        deduction(5, reason="   "), deduction(5, reason="\u2003\t\u00a0")):
             check(advisor.post(DEDUCTIONS + selection(1), data=request), 400)
         assert scoped_scores(advisor, 1)["student"] == 82
         assert len(check(advisor.get(DEDUCTIONS + selection(1)))) == 1
