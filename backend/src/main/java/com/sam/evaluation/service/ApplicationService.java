@@ -90,6 +90,7 @@ public class ApplicationService {
      *
      * @throws BusinessException 404 if it does not exist, 403 if the user may not see it
      */
+    @Transactional(readOnly = true)
     public ApplicationDetail detail(LoginUser user, Long id) {
         BonusApplication application = getOrThrow(id);
         SysUser student = userMapper.selectById(application.getStudentId());
@@ -204,8 +205,8 @@ public class ApplicationService {
      *
      * @throws BusinessException 409 if the transition is not allowed or the row changed meanwhile
      */
-    public void changeStatus(BonusApplication application, ApplicationStatus target, Long actorId, int tier,
-                             String action, String comment) {
+    void changeStatus(BonusApplication application, ApplicationStatus target, Long actorId, int tier,
+                      String action, String comment) {
         ApplicationStatus from = application.getStatus();
         if (!from.canTransitionTo(target)) {
             throw BusinessException.conflict("Cannot change status from " + from + " to " + target);
@@ -237,13 +238,13 @@ public class ApplicationService {
         return application;
     }
 
-    /** Throws 403 unless the user is the owner, or may see the owner's class (reps, advisors, admins). */
+    /** Owners and administrators can read applications. Reviewers can read work at their tier. */
     public void checkCanView(LoginUser user, BonusApplication application, SysUser student) {
-        if (application.getStudentId().equals(user.id())) {
+        if (application.getStudentId().equals(user.id()) || user.role() == Role.ADMIN) {
             return;
         }
-        if (user.role() == Role.STUDENT) {
-            throw BusinessException.forbidden("You can only see your own applications");
+        if (application.getStatus() != user.role().reviewStatus()) {
+            throw BusinessException.forbidden("This application is not available for your review");
         }
         dataScopeService.checkClassAccess(user, student == null ? null : student.getClassId());
     }

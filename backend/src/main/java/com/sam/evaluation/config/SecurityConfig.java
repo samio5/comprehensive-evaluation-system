@@ -48,6 +48,8 @@ public class SecurityConfig {
                         // Checked here as well as with @PreAuthorize, so non-admins are refused
                         // before the request body is even validated.
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/review/batch-confirm").hasRole("ADVISOR")
+                        .requestMatchers("/api/review", "/api/review/**").hasAnyRole("CLASS_REP", "ADVISOR")
                         .anyRequest().authenticated())
                 .exceptionHandling(handling -> handling
                         .authenticationEntryPoint(authHandlers)

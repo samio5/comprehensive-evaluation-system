@@ -145,6 +145,8 @@ class AttachmentControllerTest extends ApiTestSupport {
     void repDownloadsOwnClassFile() throws Exception {
         long id = createDraft("student");
         long fileId = uploadPdf("student", id);
+        getAs("rep", "/api/attachments/" + fileId).andExpect(status().isForbidden());
+        postAs("student", "/api/applications/" + id + "/submit", Map.of()).andExpect(status().isOk());
         getAs("rep", "/api/attachments/" + fileId).andExpect(status().isOk());
     }
 

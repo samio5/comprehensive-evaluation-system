@@ -226,11 +226,13 @@ class ApplicationControllerTest extends ApiTestSupport {
         getAs("rep", "/api/applications/1").andExpect(status().isOk());
 
         long other = createDraft("stu2", "Class 2 volunteer");
+        jdbcTemplate.update("UPDATE bonus_application SET status = 'PENDING_REP' WHERE id = ?", other);
         getAs("rep", "/api/applications/" + other).andExpect(status().isForbidden());
     }
 
     @Test
     void advisorAndAdminSeeAssignedApplications() throws Exception {
+        jdbcTemplate.update("UPDATE bonus_application SET status = 'PENDING_ADVISOR' WHERE id = 1");
         getAs("advisor", "/api/applications/1").andExpect(status().isOk());
         getAs("admin", "/api/applications/1").andExpect(status().isOk());
     }
@@ -238,6 +240,7 @@ class ApplicationControllerTest extends ApiTestSupport {
     @Test
     void advisorWithoutClassCannotSeeApplication() throws Exception {
         jdbcTemplate.update("DELETE FROM advisor_class WHERE advisor_id = 2 AND class_id = 1");
+        jdbcTemplate.update("UPDATE bonus_application SET status = 'PENDING_ADVISOR' WHERE id = 1");
         getAs("advisor", "/api/applications/1").andExpect(status().isForbidden());
     }
 
