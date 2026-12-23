@@ -35,7 +35,7 @@ Menu by role:
 | Student | Dashboard, My Applications, New Application, My Score, Class Ranking |
 | Class Rep | Student menu + Review Queue |
 | Advisor | Dashboard, Review Queue, Base Scores, Deductions, Rankings, Statistics, Export |
-| Admin | Dashboard, Majors, Classes, Users, Categories & Rules, Periods, Rankings, Statistics, Export |
+| Admin | Dashboard, Majors, Classes, Users, Categories & Rules, Periods, Base Scores, Deductions, Rankings, Statistics, Export |
 
 On a phone-sized window the sidebar collapses into a menu button (Sheet).
 
@@ -170,7 +170,8 @@ If one item in a batch fails, the whole batch is rolled back and a toast names t
 ## 8. Base Scores (advisor / admin)
 
 ```
- Base Scores   Class: [2024 Computer Science 1 v]   [Import Excel] [Template]
+ Base Scores   Class: [2024 Computer Science 1 v]   Period: [2025-2026 v]
+                                                   [Import Excel] [Template]
 +--------------+------------+-----------------+------------+
 | Student no.  | Name       | Academic score  |            |
 +--------------+------------+-----------------+------------+
@@ -180,6 +181,12 @@ If one item in a batch fails, the whole batch is rolled back and a toast names t
 +--------------+------------+-----------------+------------+
                                          [Save changes]
 ```
+
+The period defaults to the active one. The XLSX template fills student numbers as text and leaves scores blank. Leave a score blank to skip it. Import errors identify the worksheet row and prevent any scores from saving. The import dialog includes a checkbox to replace saved scores with different values.
+
+### Deductions
+
+The class and period selectors filter the deduction table. Each record shows student, category, points, reason, actor and time. The **Add deduction** dialog selects a student and an enabled deduction category, then accepts positive decimal points and a reason.
 
 ## 9. Rankings (advisor / admin; students see their own class)
 

@@ -2,10 +2,19 @@
 
 Start with [project status](PROJECT_STATUS.md), [test results](TEST_RESULTS.md), [decisions](DECISIONS.md) and the relevant row of the [master plan](MASTER_PLAN.md). Use [change requests](CHANGE_REQUESTS.md) for acceptance criteria.
 
+## Milestone 2 on 2026-12-23
+
+- Fast-forwarded local `main` to `fd45cd3` after confirming the M1 merge on GitHub. Published M2 on `feature/score-entry` under Sam's existing repository author identity. GitHub records the merge status. [PR 5](https://github.com/samio5/comprehensive-evaluation-system/pull/5)
+- Advisors and administrators can save base academic scores, import the scoped workbook and add disciplinary deductions. The active period is selected by default. Imports apply all valid changes in one transaction, require explicit replacement of different saved values and preserve the actor on identical retries. Deductions preserve earlier records.
+- The application and regression revision `a00b03e` passed 115 Maven/H2 tests, frontend lint and build, and M2 and M1 browser and REST workflows on disposable MySQL 8. See the [verification record](TEST_RESULTS.md).
+- GitHub Actions passed **Backend Maven Verify** and **Frontend Lint and Build** on PR head `a00b03e`. GitHub publishes results for the current PR head in the Checks tab. [Verified run](https://github.com/samio5/comprehensive-evaluation-system/actions/runs/51392001250) · [Current PR checks](https://github.com/samio5/comprehensive-evaluation-system/pull/5/checks)
+- The disposable run used MySQL port 33308 and separate proof storage. The API, Vite and MySQL listeners were stopped. Local verification logs and test uploads are under `%TEMP%\ces-m2-fd45cd3-2a4658bf559e6`.
+- Final review caught and fixed a deduction reason validation gap for Unicode whitespace. All 115 Maven/H2 tests and the M2 MySQL REST and Chrome suite passed again. Final review logs and separate proof storage are under `%TEMP%\ces-m2-final-review-6a87316015016`.
+
 ## Milestone 1 on 2026-12-23
 
 - Verified that M0 merged into live `main` at `13f9425`. Created `feature/review` from that revision using Sam's existing repository-local author configuration.
-- Pushed the tested M1 application and regression revision `0b61694` to `feature/review`. The PR is open against `main` for Sam's review. [PR 4](https://github.com/samio5/comprehensive-evaluation-system/pull/4)
+- Published the tested M1 application and regression revision `0b61694` on `feature/review`. GitHub merged PR 4 into `main` at `fd45cd3`. [PR 4](https://github.com/samio5/comprehensive-evaluation-system/pull/4)
 - Representatives review first-tier applications in their own class. A representative's application stays pending until a different eligible representative reviews it. Advisors review assigned classes, can adjust final points within the current category maximum, and can confirm a batch in one transaction. Reviewer detail and proof access follow the current tier. Owners and administrators can still access their permitted records.
 - Maven verification passed 106 H2 tests. A separate disposable MySQL 8 run passed the Chrome and REST workflows, including two returns and resubmissions, competing decisions and failed batch rollback. The open student pages reflected submission and review decisions within 4.02 seconds in the recorded run. [Test results](TEST_RESULTS.md)
 - The M1 API, Vite and MySQL listeners were stopped. Verification logs and separate proof storage are under `%TEMP%\ces-m1-4a51d452e3c24c3289b335f1eea32eaf` on the verification machine.
@@ -26,4 +35,4 @@ Start with [project status](PROJECT_STATUS.md), [test results](TEST_RESULTS.md),
 
 ## Approval boundary
 
-M1 covers the review portion of the December 20 work. The coordinating chat owns approval for later milestones. M2 covers base scores and deductions. Calculation, ranking and original MVP verification follow before CR-6A and CR-6B. Excel, statistics and peer testing are still pending.
+M1 and M2 cover the December 20 review and score-entry work. The coordinating chat owns approval for later milestones. M3 covers calculation, ranking and original MVP verification. CR-6A, CR-6B, Excel reporting exports, statistics and peer testing remain pending.

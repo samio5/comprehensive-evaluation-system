@@ -15,6 +15,8 @@ import MajorsPage from '@/pages/admin/MajorsPage'
 import PeriodsPage from '@/pages/admin/PeriodsPage'
 import UsersPage from '@/pages/admin/UsersPage'
 import ReviewQueuePage from '@/pages/review/ReviewQueuePage'
+import BaseScoresPage from '@/pages/score-entry/BaseScoresPage'
+import DeductionsPage from '@/pages/score-entry/DeductionsPage'
 import ApplicationDetailPage from '@/pages/student/ApplicationDetailPage'
 import ApplicationFormPage from '@/pages/student/ApplicationFormPage'
 import MyApplicationsPage from '@/pages/student/MyApplicationsPage'
@@ -25,6 +27,8 @@ const PAGES = {
   '/applications': MyApplicationsPage,
   '/applications/new': ApplicationFormPage,
   '/review': ReviewQueuePage,
+  '/base-scores': BaseScoresPage,
+  '/deductions': DeductionsPage,
   '/admin/majors': MajorsPage,
   '/admin/classes': ClassesPage,
   '/admin/users': UsersPage,

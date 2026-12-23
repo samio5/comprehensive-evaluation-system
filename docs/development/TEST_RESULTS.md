@@ -1,5 +1,31 @@
 # Verification guide and results
 
+## Milestone 2 on 2026-12-23
+
+Application and regression revision [`a00b03e`](https://github.com/samio5/comprehensive-evaluation-system/commit/a00b03e) was tested on Windows with Java 21.0.13.1, MySQL 8.0.46, Node 26.1.0, npm 11.13.0, Python 3.12.4, Playwright 1.66.1 and Chrome 159.0.8154.113. [PR 5](https://github.com/samio5/comprehensive-evaluation-system/pull/5)
+
+| Check | Observed result |
+| --- | --- |
+| Local Maven wrapper and H2 | `mvnw.cmd -B -ntp '-DargLine=-Djdk.attach.allowAttachSelf=true' verify` passed. 115 tests, zero failures, errors or skips. Packaged the Spring Boot JAR. Nine new tests covered staff roles and class scope, existing and missing scores, explicit zero, per-period persistence, edits, workbook validation and retry, and deduction history and actor. |
+| Local frontend | `npm.cmd ci --fetch-retries=1`, `npm.cmd run lint` and `npm.cmd run build` passed with the committed lockfile. The main chunk was 595.08 kB minified and exceeded Vite's 500 kB warning threshold. |
+| Disposable MySQL | Verified `@@datadir`, `@@port` and `@@version` on a fresh MySQL 8.0.46 instance bound to loopback port 33308 before loading the schema and seed. The seed contained 13 users, 10 base scores and one deduction. The JAR used a separate temporary proof directory. |
+| MySQL REST | Verified class and role denials for direct roster, template, score, import and deduction calls. Verified range and precision errors, cross-class rows, unknown student numbers, duplicates and malformed workbooks. A rejected import left the roster unchanged. A corrected import saved, a repeated import was unchanged, and replacing a different score required explicit selection. Of two simultaneous imports with different values and replacement disabled, one saved and the other reported its conflicting row. |
+| MySQL Chrome | Advisor saved a decimal score, kept a separate period at zero, downloaded the scoped workbook, saw a row error, retried with a corrected file and recorded a deduction. Administrator imported scores and recorded a deduction for a class outside the first advisor's assignments. Student and class representative direct routes showed the 403 page. |
+| M1 regression on MySQL | The existing regression passed including protected proof access, both levels of return and resubmission, competing decisions, rollback for six invalid batches and cross-class confirmation. Open student pages reflected external submission within 4.03 seconds in this run. |
+| GitHub Actions | The workflow passed actionlint 1.7.12 locally. On PR head `a00b03eef3b7b139327bd1c3dd0c54be6bdbe248`, GitHub run 51392001250 completed successfully. **Backend Maven Verify** ran the wrapper on Java 21 and **Frontend Lint and Build** ran clean install, lint and production build on Linux. [Verified run](https://github.com/samio5/comprehensive-evaluation-system/actions/runs/51392001250) · [Current PR checks](https://github.com/samio5/comprehensive-evaluation-system/pull/5/checks) |
+
+The workbook uses EasyExcel 4.0.3 with its Apache POI dependency pinned to 6.0.1. H2 and live MySQL runs covered workbook reads and writes on Java 21. Staff can select an existing period for entry. Deduction corrections need a separate approved workflow. Calculations, rankings, reporting exports and peer testing remain pending.
+
+To reproduce, prepare the disposable stack below and substitute MySQL port 33308. With the seed's demo password in `CES_TEST_PASSWORD`, run `python -B tests/m2_score_entry.py` followed by `python -B tests/m1_review.py` from the repository root. Both suites make persistent changes in the disposable instance. Use a fresh seed for repeat M2 runs.
+
+### M2 final review on 2026-12-23
+
+A focused test reproduced a 200 response for a deduction reason consisting of an em space. The validation fix requires a non-whitespace character using the Unicode whitespace rules. The full Maven wrapper run passed all 115 H2 tests. The M2 REST and Chrome suite passed on a fresh MySQL 8.0.46 instance, including the new direct API check for a whitespace-only reason. The MySQL data directory, port and version were confirmed before loading the schema and seed. The API used separate proof storage. [Final PR checks](https://github.com/samio5/comprehensive-evaluation-system/pull/5/checks)
+
+### M2 AI Usage Log entry
+
+Codex implemented the scoped Java APIs, workbook validation and atomic import, React score and deduction screens, tests and GitHub Actions workflow. During verification it corrected row-error assertions, a workbook fixture's XML namespace, and browser locators that matched the unsaved badge or looked for a portaled option inside the dialog. In final review, Codex reproduced and fixed Unicode-whitespace deduction validation, then reran the tests on Java 21, disposable MySQL and Chrome. Sam's independent review and peer testing remain pending.
+
 ## Milestone 1 on 2026-12-23
 
 Tested application and regression revision [`0b61694`](https://github.com/samio5/comprehensive-evaluation-system/commit/0b61694) on Windows with Java 21.0.13.1, Spring Boot 3.5.16, MySQL 8.0.46, Node 26.1.0, npm 11.13.0, Python 3.12.4, Playwright 1.66.1 and Chrome 159.0.8154.113. [PR 4](https://github.com/samio5/comprehensive-evaluation-system/pull/4)
