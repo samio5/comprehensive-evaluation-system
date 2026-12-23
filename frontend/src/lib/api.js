@@ -5,9 +5,10 @@ export const TOKEN_KEY = 'token'
 
 /** Error thrown by every API call, with the HTTP status and the server's message. */
 export class ApiError extends Error {
-  constructor(status, message) {
+  constructor(status, message, data) {
     super(message)
     this.status = status
+    this.data = data
   }
 }
 
@@ -34,16 +35,20 @@ api.interceptors.request.use((config) => {
 })
 
 api.interceptors.response.use(
-  (response) => response.data.data,
-  (error) => {
+  (response) => response.config.responseType === 'blob' ? response.data : response.data.data,
+  async (error) => {
     const status = error.response?.status ?? 0
-    const message = error.response?.data?.message ?? 'Cannot reach the server. Please try again.'
     // A 401 on a request that carried a token means the session has expired.
     // (A 401 from the login form itself just means a wrong password.)
     if (status === 401 && error.config?.headers?.Authorization && unauthorizedHandler) {
       unauthorizedHandler()
     }
-    return Promise.reject(new ApiError(status, message))
+    let payload = error.response?.data
+    if (payload instanceof Blob && payload.type.includes('json')) {
+      payload = await payload.text().then(JSON.parse).catch(() => null)
+    }
+    const fallback = status ? 'The request could not be completed.' : 'Cannot reach the server. Please try again.'
+    throw new ApiError(status, payload?.message ?? fallback, payload?.data)
   },
 )
 
