@@ -1,3 +1,5 @@
+export const APPLICATION_REFRESH_MS = 4000
+
 /** Display names of the application statuses. */
 export const STATUS_LABELS = {
   DRAFT: 'Draft',
