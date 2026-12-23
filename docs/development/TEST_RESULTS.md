@@ -1,5 +1,39 @@
 # Verification guide and results
 
+## Milestone 1 on 2026-12-23
+
+Tested application and regression revision [`0b61694`](https://github.com/samio5/comprehensive-evaluation-system/commit/0b61694) on Windows with Java 21.0.13.1, Spring Boot 3.5.16, MySQL 8.0.46, Node 26.1.0, npm 11.13.0, Python 3.12.4, Playwright 1.66.1 and Chrome 159.0.8154.113. [PR 4](https://github.com/samio5/comprehensive-evaluation-system/pull/4)
+
+| Check | Observed result |
+| --- | --- |
+| Maven wrapper and H2 | `mvnw.cmd '-DargLine=-Djdk.attach.allowAttachSelf=true' verify` passed. 106 tests, zero failures, errors or skips. Spring Boot JAR packaged. |
+| Frontend | `npm.cmd ci --fetch-retries=1`, `npm.cmd run lint` and `npm.cmd run build` passed with the committed lockfile. The main chunk was 585.43 kB minified and still exceeded Vite's 500 kB warning threshold. |
+| Disposable MySQL | Created a fresh MySQL 8.0.46 data directory in `%TEMP%`, bound to loopback port 33307. Verified `@@datadir`, `@@port` and `@@version` before loading the existing schema and seed. Counted 13 demo accounts and eight applications after loading. The API used a separate temporary proof directory. |
+| Browser review cycle on MySQL | The representative opened protected proof and returned the application with a comment. The owner edited and resubmitted. The advisor filtered by class, saw the representative's decision and returned it again. The owner edited and resubmitted again. After first-tier approval, the advisor confirmed 3.25 points on a claim of 3. The owner's history retained all eight events across both rounds of return and resubmission. |
+| REST scope and validation on MySQL | Verified role, class and tier checks for decisions, queues, direct detail and proof. The representative's own claim stayed pending until an administrator assigned a different eligible representative. Verified missing comments, both tiers' rejections, negative, over-precision, malformed, and above-category final points, and a stale decision from an earlier review round. |
+| Competing decisions on MySQL | Two same-class representatives submitted different decisions with the same application version. Rejection won, the other request returned 409, and only the winning decision appeared in history. |
+| Advisor batches on MySQL | Stale version, category overflow, out-of-class, missing application, duplicate application, and malformed final points each failed with the item identified. The stale, category, scope, missing and duplicate cases exercised rollback after the first item had been processed. Before and after responses for all affected applications matched, including status, version, points and history. The out-of-class and missing-item responses were identical. A browser batch then confirmed one application in each assigned class, using an explicit zero and the default 3 points. |
+
+### Open student application refresh
+
+The [Playwright regression](../../tests/m1_review.py) kept the filtered application list and detail open in Chrome while an independently authenticated REST session submitted the draft. The same regression on the archived M0 frontend at `13f9425` left both pages showing Draft at the 12-second deadline. On M1, both student pages updated automatically. The category and title filters stayed selected, and a deliberately delayed response for an older title filter did not replace the current result.
+
+| Change | List | Detail |
+| --- | ---: | ---: |
+| External submission | 3.47 s | 4.02 s |
+| Representative return | 2.36 s | 2.06 s |
+| Representative approval | 3.30 s | 3.03 s |
+| Advisor return | 2.03 s | 1.72 s |
+| Advisor confirmation | 3.14 s | 2.88 s |
+
+Times are measured from the start of each action to the first observed status. The pages schedule the next request four seconds after the previous one completes. These are local observations on the seeded stack.
+
+To rerun, prepare a fresh disposable stack using the Windows setup below, point the API and Vite to localhost ports 8080 and 5173, and provide the seed's demo password through `CES_TEST_PASSWORD`. From the repository root, run `python tests/m1_review.py` with Playwright 1.66.1 and Chrome. Use `--refresh-only` for the external submission regression. The full suite creates applications and temporarily changes one seeded user's role, so use disposable data.
+
+### M1 AI Usage Log entry
+
+Codex implemented the review API and UI, the scoped proof and detail checks, and the open-page refresh. It wrote and ran the H2 and Playwright regressions, reproduced the M0 stale-page defect, and verified the fix and atomic review against disposable MySQL. Sam clarified that the category maximum governs final points and the rule default suggests the claim. Preserve this entry for the course report alongside the student's own review and later peer testing.
+
 ## Historical evidence
 
 [PR 2](https://github.com/samio5/comprehensive-evaluation-system/pull/2) reported 101 backend tests with zero failures, successful lint and build, and 26 successful browser checks against MySQL. The independent run below used a separate set of browser and REST checks.
