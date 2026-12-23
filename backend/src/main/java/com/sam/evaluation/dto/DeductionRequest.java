@@ -13,6 +13,6 @@ public record DeductionRequest(
         @NotNull @Positive Long categoryId,
         @NotNull @Positive @Digits(integer = 4, fraction = 2) BigDecimal points,
         @NotNull @Size(max = 255)
-        @Pattern(regexp = "(?sU).*\\S.*", message = "must contain a non-whitespace character")
+        @Pattern(regexp = "(?sU).*[^\\s\\p{Cc}].*", message = "must contain a character other than whitespace or a control character")
         String reason
 ) {}
