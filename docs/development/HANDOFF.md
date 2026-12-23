@@ -6,7 +6,7 @@ Start with [project status](PROJECT_STATUS.md), [test results](TEST_RESULTS.md),
 
 - Verified GitHub authentication as `samio5` and confirmed pull and push permissions. Configured Sam's historical author identity in this repository's Git config.
 - Fast-forwarded local `main` from `9349ad2` to [`6cbce3a`](https://github.com/samio5/comprehensive-evaluation-system/commit/6cbce3a), matching remote `main`. Verified that the original local documentation files had identical hashes before and after the fast-forward.
-- Published the baseline documentation commit `1c95291` on `docs/milestone-0-baseline`. The application revision under test is `6cbce3a`. The documentation PR is open for review and has not merged. [PR 3](https://github.com/samio5/comprehensive-evaluation-system/pull/3)
+- Published the baseline documentation commit `1c95291` on `docs/milestone-0-baseline`. The application revision under test is `6cbce3a`. GitHub records publication and merge state. [PR 3](https://github.com/samio5/comprehensive-evaluation-system/pull/3)
 - Verified Windows setup with a fresh MySQL data directory on loopback, separate proof storage and the committed frontend lockfile. Ran 101 Maven tests, lint and build, and independently exercised all four roles in Chrome and REST against MySQL. See the [commands and results](TEST_RESULTS.md).
 - The student list and detail stayed on the previous status when a different session submitted the same draft. Both showed the new status after reload. The test results record the reproduction.
 
