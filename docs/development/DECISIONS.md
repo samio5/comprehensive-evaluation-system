@@ -1,0 +1,15 @@
+# Project decisions
+
+## Product and access
+
+- Preserve the [approved architecture](../superpowers/specs/2026-12-15-student-evaluation-system-design.md) and existing business rules.
+- A representative's own application requires another representative in the same class. If none is eligible, keep it pending until an administrator assigns one. No self-review or tier bypass.
+- Compute major ranks across the entire major before filtering rows to the advisor's assigned classes. For example, visible ranks may be 1, 3 and 4. Apply the same data boundaries to exports and statistics. Administrators can see all classes.
+- Preserve the original MVP and capture a verified baseline before addressing both [change requests](CHANGE_REQUESTS.md). Retain existing capabilities and document overlap honestly.
+
+## Engineering workflow
+
+- Use synchronized main as the base for feature branches. Push verified increments, open PRs and merge after verification. Keep CR-6A and CR-6B separate.
+- For implementation, verify the historical author email and configure Sam locally for this repository only. Preserve global settings and all earlier commits.
+- Once implementation is approved, install verified compatible requested skills and dependencies. Check superpowers, frontend-design, webapp-testing, JaimeJunr/claude-code-frontend-skills and shadcn. Verify EasyExcel, ECharts and Playwright compatibility. Ask before substitutions or incompatible installs.
+- Maintain genuine commit timing, test evidence and academic disclosures. The student confirmed both instructor checkpoints. Peer testing is still required.
