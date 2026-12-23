@@ -2,6 +2,14 @@
 
 Start with [project status](PROJECT_STATUS.md), [test results](TEST_RESULTS.md), [decisions](DECISIONS.md) and the relevant row of the [master plan](MASTER_PLAN.md). Use [change requests](CHANGE_REQUESTS.md) for acceptance criteria.
 
+## Milestone 1 on 2026-12-23
+
+- Verified that M0 merged into live `main` at `13f9425`. Created `feature/review` from that revision using Sam's existing repository-local author configuration.
+- Pushed the tested M1 application and regression revision `0b61694` to `feature/review`. The PR is open against `main` for Sam's review. [PR 4](https://github.com/samio5/comprehensive-evaluation-system/pull/4)
+- Representatives review first-tier applications in their own class. A representative's application stays pending until a different eligible representative reviews it. Advisors review assigned classes, can adjust final points within the current category maximum, and can confirm a batch in one transaction. Reviewer detail and proof access follow the current tier. Owners and administrators can still access their permitted records.
+- Maven verification passed 106 H2 tests. A separate disposable MySQL 8 run passed the Chrome and REST workflows, including two returns and resubmissions, competing decisions and failed batch rollback. The open student pages reflected submission and review decisions within 4.02 seconds in the recorded run. [Test results](TEST_RESULTS.md)
+- The M1 API, Vite and MySQL listeners were stopped. Verification logs and separate proof storage are under `%TEMP%\ces-m1-4a51d452e3c24c3289b335f1eea32eaf` on the verification machine.
+
 ## Milestone 0 on 2026-12-23
 
 - Verified GitHub authentication as `samio5` and confirmed pull and push permissions. Configured Sam's historical author identity in this repository's Git config.
@@ -18,4 +26,4 @@ Start with [project status](PROJECT_STATUS.md), [test results](TEST_RESULTS.md),
 
 ## Approval boundary
 
-Milestone 0 is the only approved stage. Review and score entry, calculation and ranking, instructor change requests, reports, statistics and peer testing have yet to be addressed in this session. Resume implementation only after the next milestone is approved. Carry forward the status refresh finding and record the verified original MVP before tackling the instructor changes.
+M1 covers the review portion of the December 20 work. The coordinating chat owns approval for later milestones. M2 covers base scores and deductions. Calculation, ranking and original MVP verification follow before CR-6A and CR-6B. Excel, statistics and peer testing are still pending.

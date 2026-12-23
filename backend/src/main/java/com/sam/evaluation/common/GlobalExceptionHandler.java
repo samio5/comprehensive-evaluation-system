@@ -1,5 +1,6 @@
 package com.sam.evaluation.common;
 
+import com.fasterxml.jackson.databind.JsonMappingException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
@@ -40,6 +41,13 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Result<Void>> handleUnreadable(HttpMessageNotReadableException e) {
+        if (e.getCause() instanceof JsonMappingException mapping && mapping.getPath().size() > 1) {
+            int index = mapping.getPath().get(1).getIndex();
+            if (index >= 0 && "items".equals(mapping.getPath().getFirst().getFieldName())) {
+                return ResponseEntity.badRequest().body(Result.error(400,
+                        "Batch item " + (index + 1) + ": Invalid request value"));
+            }
+        }
         return ResponseEntity.badRequest().body(Result.error(400, "Request body is missing or malformed"));
     }
 

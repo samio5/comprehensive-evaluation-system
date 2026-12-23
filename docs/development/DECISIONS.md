@@ -4,6 +4,7 @@
 
 - Preserve the [approved architecture](../superpowers/specs/2026-12-15-student-evaluation-system-design.md) and existing business rules.
 - A representative's own application requires another representative in the same class. If none is eligible, keep it pending until an administrator assigns one. No self-review or tier bypass.
+- For M1, Sam confirmed that the application's category maximum limits the advisor's final points. A rule's default suggests a claim amount. For example, a claim of 3 under a volunteer rule that defaults to 1 per ten hours can be approved for 3. When no adjustment is supplied, the advisor confirms the claim up to the current category maximum.
 - Compute major ranks across the entire major before filtering rows to the advisor's assigned classes. For example, visible ranks may be 1, 3 and 4. Apply the same data boundaries to exports and statistics. Administrators can see all classes.
 - Preserve the original MVP and capture a verified baseline before addressing both [change requests](CHANGE_REQUESTS.md). Retain existing capabilities and document overlap honestly.
 

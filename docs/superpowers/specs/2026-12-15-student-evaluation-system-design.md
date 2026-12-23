@@ -130,8 +130,8 @@ RETURNED ──edit & resubmit──▶ PENDING_REP
 - Only the owner can edit, and only in DRAFT or RETURNED.
 - Every transition is validated in one place (`ApplicationStatus.canTransitionTo`) and writes a
   `review_record`. An illegal transition returns 409.
-- Reject and return require a comment. The advisor sets `final_points` (defaults to claimed points,
-  capped by the rule/category maximum).
+- Reject and return require a comment. The advisor sets `final_points`, which defaults to claimed
+  points up to the current category maximum. Rule defaults suggest claim amounts.
 - Duplicate guard: a student cannot have two non-rejected applications for the same rule and title
   in the same period (409).
 - Optimistic locking (`version`) stops two reviewers acting on the same application at once.

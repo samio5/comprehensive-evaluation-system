@@ -6,7 +6,7 @@ import ConfirmDialog from '@/components/ConfirmDialog'
 import DataTableCard from '@/components/DataTableCard'
 import PageHeader from '@/components/PageHeader'
 import StatusBadge from '@/components/StatusBadge'
-import { isEditable, STATUS_LABELS } from '@/lib/status'
+import { APPLICATION_REFRESH_MS, isEditable, STATUS_LABELS } from '@/lib/status'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -32,8 +32,14 @@ export default function MyApplicationsPage() {
         },
       }),
     [filters.status, filters.categoryId, filters.keyword],
+    APPLICATION_REFRESH_MS,
   )
   const [confirm, setConfirm] = useState(null) // { action: 'submit' | 'delete', item }
+
+  function searchByTitle(event) {
+    const keyword = event.currentTarget.value.trim()
+    setFilters((previous) => ({ ...previous, keyword }))
+  }
 
   async function run({ action, item }) {
     setConfirm(null)
@@ -57,7 +63,7 @@ export default function MyApplicationsPage() {
       </PageHeader>
 
       <div className="flex flex-wrap items-center gap-2">
-        <Select value={filters.status} onValueChange={(status) => setFilters({ ...filters, status })}>
+        <Select value={filters.status} onValueChange={(status) => setFilters((previous) => ({ ...previous, status }))}>
           <SelectTrigger className="w-48" aria-label="Status"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectGroup>
@@ -68,7 +74,7 @@ export default function MyApplicationsPage() {
             </SelectGroup>
           </SelectContent>
         </Select>
-        <Select value={filters.categoryId} onValueChange={(categoryId) => setFilters({ ...filters, categoryId })}>
+        <Select value={filters.categoryId} onValueChange={(categoryId) => setFilters((previous) => ({ ...previous, categoryId }))}>
           <SelectTrigger className="w-56" aria-label="Category"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectGroup>
@@ -82,8 +88,8 @@ export default function MyApplicationsPage() {
         <Input
           placeholder="Search title"
           className="w-64"
-          onKeyDown={(e) => e.key === 'Enter' && setFilters({ ...filters, keyword: e.currentTarget.value.trim() })}
-          onBlur={(e) => setFilters({ ...filters, keyword: e.currentTarget.value.trim() })}
+          onKeyDown={(e) => e.key === 'Enter' && searchByTitle(e)}
+          onBlur={searchByTitle}
         />
       </div>
 

@@ -5,7 +5,7 @@ import { useAuth } from '@/auth/AuthContext'
 import AttachmentList from '@/components/AttachmentList'
 import PageHeader from '@/components/PageHeader'
 import StatusBadge from '@/components/StatusBadge'
-import { isEditable } from '@/lib/status'
+import { APPLICATION_REFRESH_MS, isEditable } from '@/lib/status'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -43,7 +43,8 @@ export default function ApplicationDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { user } = useAuth()
-  const { data: app, error } = useApi(() => api.get(`/applications/${id}`), [id])
+  const refreshMs = ['STUDENT', 'CLASS_REP'].includes(user.role) ? APPLICATION_REFRESH_MS : 0
+  const { data: app, error } = useApi(() => api.get(`/applications/${id}`), [id], refreshMs)
 
   if (error) {
     return <Alert variant="destructive"><AlertDescription>{error.message}</AlertDescription></Alert>

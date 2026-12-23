@@ -7,5 +7,13 @@ public enum Role {
     STUDENT,
     CLASS_REP,
     ADVISOR,
-    ADMIN
+    ADMIN;
+
+    public ApplicationStatus reviewStatus() {
+        return switch (this) {
+            case CLASS_REP -> ApplicationStatus.PENDING_REP;
+            case ADVISOR -> ApplicationStatus.PENDING_ADVISOR;
+            default -> null;
+        };
+    }
 }

@@ -73,8 +73,8 @@ Rules checked on every step:
 - A class rep can review only applications from their own class, and never their own application.
 - An advisor can review only classes assigned to them.
 - Reject and return need a comment. Each action writes a `review_record`.
-- The advisor's final points default to the claimed points and cannot be higher than the rule's
-  category maximum.
+- The advisor's final points default to the claimed points up to the current category maximum.
+  Rule defaults suggest claim amounts.
 - An illegal status change (e.g. confirming a `DRAFT`) returns 409.
 - Batch confirmation runs in one transaction: if one item fails, none are saved and the failing
   item is reported.

@@ -1,14 +1,15 @@
 # Project status
 
-Milestone 0 baseline checked on 2026-12-23. Recheck live references before resuming.
+Milestone 1 review verified and pushed on 2026-12-23. [PR 4](https://github.com/samio5/comprehensive-evaluation-system/pull/4) is open against `main`. Recheck live refs before resuming.
 
 | Area | Evidence and limitations |
 | --- | --- |
 | Verified application baseline | [6cbce3a](https://github.com/samio5/comprehensive-evaluation-system/commit/6cbce3a) includes [PR 2](https://github.com/samio5/comprehensive-evaluation-system/pull/2), which merged catalog, admin screens, student applications and attachments |
-| Milestone 0 documentation | Published from `docs/milestone-0-baseline`. See [PR 3](https://github.com/samio5/comprehensive-evaluation-system/pull/3) for merge state |
-| Dec 18–19 | Independently checked on MySQL with four-role browser coverage. Main workflows passed. The open application list and detail each required a reload to show a status change from another session |
+| Milestone 0 documentation | [PR 3](https://github.com/samio5/comprehensive-evaluation-system/pull/3) merged into `main` at `13f9425` |
+| Dec 18–19 | Independently checked on MySQL with four-role browser coverage. M1 fixed and regression-tested the stale status on the open list and detail |
 | Design and MVP/Git checkpoints | Student confirmed both completed. Instructor checkpoints and independent software verification are separate |
-| Review and score entry | Partial. Schema and models exist. Remote has submission history, scope checks and student resubmission. Reviewer decisions, batch approval and score entry remain |
+| Review (M1) | Two-tier queues, protected proof access, decisions, resubmissions, history and atomic batches verified on [0b61694](https://github.com/samio5/comprehensive-evaluation-system/commit/0b61694). The feature branch is pushed for review |
+| Score entry (M2) | Schema and models exist. Base score and deduction workflows await M2 |
 | Calculation and ranking | Design and summary table exist. Calculation, ranking and personal results need implementation and tests |
 | CR-6A and CR-6B | Both assigned. Existing supporting structures identified. Acceptance pending |
 | Reports and charts | Excel export and statistics outstanding |

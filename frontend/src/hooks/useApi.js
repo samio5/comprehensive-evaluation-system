@@ -2,27 +2,42 @@ import { useCallback, useEffect, useState } from 'react'
 
 /**
  * Loads data with an API call when the component mounts and whenever a value in `deps` changes.
- * Returns the data, a loading flag, the error (an ApiError) and a reload function.
+ * An optional refresh interval reuses the current query and waits for each request to finish.
  */
-export function useApi(load, deps = []) {
+export function useApi(load, deps = [], refreshMs = 0) {
   const [version, setVersion] = useState(0)
-  const [result, setResult] = useState({ key: null, data: null, error: null })
-  const key = `${JSON.stringify(deps)}#${version}`
+  const [result, setResult] = useState(null)
+  const query = JSON.stringify(deps)
 
   useEffect(() => {
     let cancelled = false
-    load().then(
-      (data) => !cancelled && setResult({ key, data, error: null }),
-      (error) => !cancelled && setResult((previous) => ({ key, data: previous.data, error })),
-    )
+    let timer
+
+    async function request(background = false) {
+      try {
+        const data = await load()
+        if (!cancelled) setResult({ query, version, data, error: null })
+      } catch (error) {
+        const transient = error.status === 0 || error.status >= 500
+        if (!cancelled && !(background && transient)) {
+          setResult({ query, version, data: null, error })
+        }
+      } finally {
+        if (!cancelled && refreshMs) timer = setTimeout(() => request(true), refreshMs)
+      }
+    }
+
+    request()
     return () => {
       cancelled = true
+      clearTimeout(timer)
     }
-    // `load` is a new function on every render; the request depends only on `key`.
+    // Callers supply the values that change the request in `deps`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key])
+  }, [query, version, refreshMs])
 
   const reload = useCallback(() => setVersion((v) => v + 1), [])
 
-  return { data: result.data, error: result.error, loading: result.key !== key, reload }
+  const current = result?.query === query ? result : null
+  return { data: current?.data ?? null, error: current?.error ?? null, loading: current?.version !== version, reload }
 }
