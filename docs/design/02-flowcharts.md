@@ -84,7 +84,7 @@ Rules checked on every step:
 ```mermaid
 flowchart TD
   T[Advisor or admin clicks Recalculate, or an application is confirmed] --> P[Load the selected or application's period and its score mode]
-  P --> L[For each student in the affected major]
+  P --> L[For each student in the requested class scope or confirmed review]
   L --> B[Base = academic_score from base_score, or 0 if missing]
   B --> C[For each BONUS category: sum final_points of APPROVED applications]
   C --> CAP[Cap each category sum at its max_points]
@@ -109,4 +109,4 @@ RANK() OVER (PARTITION BY class_id ORDER BY total_score DESC) AS class_rank
 ```
 
 Students with the same total share a rank, and the next rank is skipped (1, 2, 2, 4).
-Rank comparisons use the published two-decimal totals. Advisor results are filtered to assigned classes after major ranks are assigned.
+Rank comparisons use the published two-decimal totals. Major ranks require a complete cohort using the same score mode. Advisor results are filtered to assigned classes after major ranks are assigned.

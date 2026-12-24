@@ -147,11 +147,13 @@ Optional weighted mode multiplies the base score and each capped bonus category 
 configured category weights, then subtracts the capped deduction category totals at full value.
 The mode is a setting on the evaluation period. Store and rank the final total at two decimal places.
 
-Calculation runs on demand (button for advisor/admin) and after each final confirmation. The
-selected or confirmed period and each affected major are refreshed together with the stored
-breakdown. Staff can use on-demand calculation after edits to base scores, deductions or scoring
-settings. Class and major rankings use SQL window functions partitioned by period and cohort.
-Ties share a rank. Advisor class filters apply after major ranking.
+Calculation runs on demand (button for advisor/admin) and after each final confirmation. On demand,
+it refreshes the selected class or the caller's eligible classes in the selected major. Confirmation
+refreshes each applicant's score and breakdown in the application's period. Staff can use on-demand
+calculation after edits to base scores, deductions or scoring settings. Class and major rankings
+use SQL window functions partitioned by period and cohort. Major ranks are available after the
+whole cohort has published results in the same score mode. Ties share a rank. Advisor class
+filters apply after major ranking.
 
 ## 10. Screens
 
