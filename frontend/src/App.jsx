@@ -15,6 +15,8 @@ import MajorsPage from '@/pages/admin/MajorsPage'
 import PeriodsPage from '@/pages/admin/PeriodsPage'
 import UsersPage from '@/pages/admin/UsersPage'
 import ReviewQueuePage from '@/pages/review/ReviewQueuePage'
+import RankingsPage from '@/pages/results/RankingsPage'
+import ScoreBreakdownPage from '@/pages/results/ScoreBreakdownPage'
 import BaseScoresPage from '@/pages/score-entry/BaseScoresPage'
 import DeductionsPage from '@/pages/score-entry/DeductionsPage'
 import ApplicationDetailPage from '@/pages/student/ApplicationDetailPage'
@@ -29,6 +31,9 @@ const PAGES = {
   '/review': ReviewQueuePage,
   '/base-scores': BaseScoresPage,
   '/deductions': DeductionsPage,
+  '/my-score': ScoreBreakdownPage,
+  '/ranking': RankingsPage,
+  '/rankings': RankingsPage,
   '/admin/majors': MajorsPage,
   '/admin/classes': ClassesPage,
   '/admin/users': UsersPage,
@@ -64,6 +69,9 @@ export default function App() {
               })}
               {/* Pages reached from other pages, not from the menu. The server checks access to each application. */}
               <Route path="/applications/:id" element={<ApplicationDetailPage />} />
+              <Route path="/rankings/:studentId" element={
+                <RequireAuth roles={['ADVISOR', 'ADMIN']}><ScoreBreakdownPage /></RequireAuth>
+              } />
               <Route
                 path="/applications/:id/edit"
                 element={
