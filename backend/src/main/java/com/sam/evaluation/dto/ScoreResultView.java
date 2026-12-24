@@ -19,8 +19,9 @@ public final class ScoreResultView {
                              BigDecimal baseScore, BigDecimal bonusScore, BigDecimal deductionScore,
                              BigDecimal totalScore, int ranking) {}
 
+    // Raw points are available for bonus items published with CR-6A.
     public record Item(String name, CategoryType type, BigDecimal points, BigDecimal weight,
-                       BigDecimal contribution) {}
+                       BigDecimal contribution, BigDecimal rawPoints) {}
 
     public record Breakdown(Long studentId, String studentName, String className, Long periodId,
                             ScoreMode scoreMode, BigDecimal baseScore, BigDecimal bonusScore,

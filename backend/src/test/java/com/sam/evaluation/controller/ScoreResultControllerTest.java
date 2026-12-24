@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -61,7 +62,11 @@ class ScoreResultControllerTest extends ApiTestSupport {
         getAs("student", MINE + 2).andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.scoreMode").value("WEIGHTED"))
                 .andExpect(jsonPath("$.data.items[0].contribution").value(49.212))
+                .andExpect(jsonPath("$.data.items[0].rawPoints").doesNotExist())
+                .andExpect(jsonPath("$.data.items[1].rawPoints").value(3.25))
+                .andExpect(jsonPath("$.data.items[1].points").value(3.25))
                 .andExpect(jsonPath("$.data.items[1].contribution").value(0.325))
+                .andExpect(jsonPath("$.data.items[2].rawPoints").doesNotExist())
                 .andExpect(jsonPath("$.data.deductionScore").value(30))
                 .andExpect(jsonPath("$.data.totalScore").value(19.54));
         getAs("rep", MINE + 2).andExpect(status().isOk())
@@ -79,12 +84,82 @@ class ScoreResultControllerTest extends ApiTestSupport {
         jdbc.update("UPDATE base_score SET academic_score = 81.73 WHERE student_id = 4");
         jdbc.update("UPDATE eval_category SET max_points = 8 WHERE id = 2");
         getAs("admin", STUDENT + 1).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items[1].rawPoints").value(12.44))
                 .andExpect(jsonPath("$.data.items[1].points").value(10))
                 .andExpect(jsonPath("$.data.totalScore").value(62));
         calculate("advisor", 1);
         getAs("admin", STUDENT + 1).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items[1].rawPoints").value(12.44))
                 .andExpect(jsonPath("$.data.items[1].points").value(8))
                 .andExpect(jsonPath("$.data.totalScore").value(59.73));
+    }
+
+    @Test
+    void publishesOnlyApprovedFinalPointsAndDistinguishesZeroFromUnavailable() throws Exception {
+        fixtureRoster();
+        period(2, "SUM");
+        approvedBonus(1, "6.00");
+        approvedBonus(1, "4.00");
+        calculate("advisor", 1);
+        getAs("student", MINE + 1).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items[1].rawPoints").value(10))
+                .andExpect(jsonPath("$.data.items[1].points").value(10));
+
+        approvedBonus(1, "3.00");
+        approvedBonus(2, "0.00");
+        jdbc.update("""
+                INSERT INTO bonus_application (student_id, period_id, category_id, rule_id, title,
+                    claimed_points, final_points, status, version)
+                VALUES (4, 1, 2, 1, 'Pending advisor', 9, 7, 'PENDING_ADVISOR', 2),
+                       (4, 1, 2, 1, 'Returned', 9, 7, 'RETURNED', 2),
+                       (4, 1, 2, 1, 'Rejected', 9, 7, 'REJECTED', 2),
+                       (3, 1, 2, 1, 'Another student', 9, 7.25, 'APPROVED', 2)
+                """);
+        calculate("advisor", 1);
+        calculate("advisor", 2);
+        getAs("student", MINE + 1).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items[1].rawPoints").value(13))
+                .andExpect(jsonPath("$.data.items[1].points").value(10));
+        getAs("rep", MINE + 1).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items[1].rawPoints").value(7.25))
+                .andExpect(jsonPath("$.data.items[1].points").value(7.25));
+        getAs("student", MINE + 2).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items[1].rawPoints").value(0))
+                .andExpect(jsonPath("$.data.items[1].points").value(0));
+    }
+
+    @Test
+    void keepsLegacySnapshotsReadableUntilRecalculationPublishesBothValues() throws Exception {
+        fixtureRoster();
+        approvedBonus(1, "9.00");
+        approvedBonus(1, "4.00");
+        calculate("admin", 1);
+        jdbc.update("UPDATE score_summary SET breakdown_json = ? WHERE student_id = 4 AND period_id = 1", """
+                [{"name":"Academic score","type":"BASE","points":82,"weight":null,"contribution":82},
+                 {"name":"Volunteer Service","type":"BONUS","points":10,"weight":null,"contribution":10}]
+                """);
+        Map<String, Object> legacy = storedSummary(4, 1);
+        Map<String, Object> cap = Map.of("name", "Volunteer Service", "type", "BONUS", "weight", 0.1,
+                "maxPoints", 7.23, "sortOrder", 2, "enabled", 1);
+        String category = "/api/admin/categories/2";
+        putAs("advisor", category, cap).andExpect(status().isForbidden());
+        var invalidCap = new HashMap<>(cap);
+        invalidCap.put("maxPoints", 7.234);
+        putAs("admin", category, invalidCap).andExpect(status().isBadRequest());
+        putAs("admin", category, cap).andExpect(status().isOk());
+        approvedBonus(1, "2.00");
+
+        getAs("student", MINE + 1).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items[1].rawPoints").doesNotExist())
+                .andExpect(jsonPath("$.data.items[1].points").value(10))
+                .andExpect(jsonPath("$.data.totalScore").value(92));
+        assertThat(storedSummary(4, 1)).isEqualTo(legacy);
+
+        calculate("advisor", 1);
+        getAs("student", MINE + 1).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items[1].rawPoints").value(15))
+                .andExpect(jsonPath("$.data.items[1].points").value(7.23))
+                .andExpect(jsonPath("$.data.totalScore").value(89.23));
     }
 
     @Test
@@ -178,6 +253,7 @@ class ScoreResultControllerTest extends ApiTestSupport {
                 .andExpect(status().isOk());
         assertThat(storedSummary(5, 2)).isEqualTo(otherClass);
         getAs("student", MINE + 2).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items[1].rawPoints").value(2.35))
                 .andExpect(jsonPath("$.data.totalScore").value(2.35)).andExpect(jsonPath("$.data.classRank").value(1));
         getAs("rep", MINE + 2).andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.totalScore").value(1)).andExpect(jsonPath("$.data.classRank").value(2));

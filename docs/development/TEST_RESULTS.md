@@ -1,8 +1,31 @@
 # Verification guide and results
 
+## Milestone 4 on 2026-12-23
+
+The before build used synchronized `main` at [`9ba2235`](https://github.com/samio5/comprehensive-evaluation-system/commit/9ba22357a8e2a6e9254731e2b8f3857d34a8a96d). The M4 application and H2 regression revision was `f7c77ef525881753cff60e8cfca6b13745be8254`. The run used Java 21.0.13.1, MySQL 8.0.46, Playwright 1.66.1 and Chrome 159.0.8154.113.
+
+| Check | Observed result |
+| --- | --- |
+| MVP overlap | The existing administrator maximum, `eval_category.max_points`, implements the instructor's `max_score` field. The existing query and calculator already sum approved final points per student, period and category and apply the cap before weights. With 6, 4 and 3 final points and a cap of 10, the MVP showed effective 10 and a total of 95.00. The raw sum was absent from its API, UI and stored item. |
+| Existing MySQL database | Upgraded the API and UI over the same database. The older item showed raw points as **Unavailable** and kept effective 10, total 95.00 and class rank 2. After recalculation the sports category showed raw 13 and effective 10. The volunteer category independently showed raw and effective 3. The total and rank remained 95.00 and 2. The existing snapshot JSON column stores both values together for newly published scores. M3 databases need no further schema change. |
+| REST and Chrome acceptance | Checked below cap, exactly at cap, above cap, an approved zero, decimal final points, separate students, categories and periods, and excluded pending, returned and rejected claims. The weighted-period decimal award of 3.19 contributed 0.319 and produced 0.32 after rounding. Student, representative and out-of-scope advisor reads were denied. Admin and assigned advisor drill-down succeeded. After the administrator entered 7.23 in Chrome, REST still returned the preceding snapshot until recalculation. The recalculated sports row showed raw 13 and effective 7.23, and the total became 92.23. The other period's snapshot stayed intact. |
+| Maven wrapper and H2 | `mvnw.cmd -B -ntp '-DargLine=-Djdk.attach.allowAttachSelf=true' verify` passed 125 tests with zero failures, errors or skips. H2 also checked non-approved fixture rows with stored final points, historical snapshot rows after live inputs changed, and API cap precision validation. |
+| Frontend | `npm.cmd ci --fetch-retries=1`, `npm.cmd run lint` and `npm.cmd run build` passed. Vite warned that the 601.44 kB minified main chunk exceeded 500 kB. |
+| Fresh MySQL and regressions | Confirmed loopback port 33310, MySQL 8.0.46 and the fresh disposable `@@datadir` before loading schema or seed. Used a second database with the same schema and seed and separate proof storage for the M1–M3 suites. REST and Chrome passed, including rank ties, advisor publication scope, multi-period approval and rollback, score import, and review. Open M1 pages reflected submission in 3.48 seconds for the list and 4.03 seconds for the detail. |
+
+To reproduce the upgrade, use a fresh disposable stack and run `python -B tests/m4_category_cap.py baseline` against the baseline application. Then deploy M4 against that same database and proof directory and run `python -B tests/m4_category_cap.py upgrade`. Set `CES_TEST_PASSWORD` to the seed demo password and point `CES_TEST_EVIDENCE` to an existing output directory to capture screenshots and JSON. For the existing M1–M3 suites, use a separate fresh database and run the commands in the M3 record below. Both M4 phases write test data.
+
+The disposable API, Vite and MySQL listeners were stopped after verification. Local logs, SQL query results, before and after JSON, and isolated proof directories are under `%LOCALAPPDATA%\Temp\ces-m4-cr-6a`. The `evidence` directory contains `before-m4.png`, `after-upgrade-legacy.png`, `after-m4.png`, `admin-decimal-cap.png` and `after-decimal-cap-recalculation.png`.
+
+Bonus categories appear in the breakdown when they have published approved points, including an explicit approved zero. An older snapshot can provide raw values only after recalculation from the inputs then available. Peer testing remains pending.
+
+### M4 AI Usage Log entry
+
+Codex compared the instructor request with the original MVP, extended the Java snapshot and React breakdown, and wrote the H2 and Playwright checks. The before run confirmed that the MVP had already capped 13 points at 10. The upgrade check confirmed that an older snapshot kept its score and rank while displaying the missing raw value. Code inspection identified that the administrator form's half-point step prevented entry of values such as 7.23. Codex aligned the browser and API with the database's two-decimal precision and verified the edit before and after recalculation. Sam authorized implementation and PR review. Peer testing remains pending.
+
 ## Milestone 3 on 2026-12-23
 
-Original MVP application and regression revision [`729e76e8f62ba88df60c98856de69866a21aa3ee`](https://github.com/samio5/comprehensive-evaluation-system/commit/729e76e8f62ba88df60c98856de69866a21aa3ee) was reverified on Windows before either instructor change. Tools were Java 21.0.13.1, Spring Boot 3.5.16, MySQL 8.0.46, Node 26.1.0, npm 11.13.0, Python 3.12.4, Playwright 1.66.1 and Chrome 159.0.8154.113. The branch is pushed and open for review. [PR 6](https://github.com/samio5/comprehensive-evaluation-system/pull/6)
+Original MVP application and regression revision [`729e76e8f62ba88df60c98856de69866a21aa3ee`](https://github.com/samio5/comprehensive-evaluation-system/commit/729e76e8f62ba88df60c98856de69866a21aa3ee) was reverified on Windows before either instructor change. Tools were Java 21.0.13.1, Spring Boot 3.5.16, MySQL 8.0.46, Node 26.1.0, npm 11.13.0, Python 3.12.4, Playwright 1.66.1 and Chrome 159.0.8154.113. GitHub merged PR 6 at `db92c45` from reviewed head `428e61e`. [PR 6](https://github.com/samio5/comprehensive-evaluation-system/pull/6)
 
 The initial run on [`520e187`](https://github.com/samio5/comprehensive-evaluation-system/commit/520e187f9ae7b8235643b61a30da8a8c6fdcf478) passed 120 H2 tests plus the local suites. Review found that advisor recalculation published other classes' scores within the same major. Its M3 test expected that cross-class write. The corrected run asserts write scope separately from ranking visibility. Initial logs and screenshots remain available under `%LOCALAPPDATA%\Temp\ces-m3-calculation`.
 
@@ -16,7 +39,7 @@ The initial run on [`520e187`](https://github.com/samio5/comprehensive-evaluatio
 | Chrome | Students and representatives saw their own breakdown and class ranking with no classmate drill-down. Advisors filtered by period, class and major, recalculated and opened an assigned student's breakdown. A direct out-of-scope drill-down displayed a denial. The administrator opened a breakdown in another major. |
 | M2 regression on MySQL | REST role and validation checks, atomic workbook import, retry, explicit replacement and concurrent import passed. Advisor and administrator manual scoring, template, import and deduction workflows passed in Chrome. |
 | M1 regression on MySQL | Both return and resubmission rounds, scoped proof, validation, competing decisions, six invalid batches and cross-class batch confirmation passed. The open student list and detail reflected submission within 3.31 and 4.03 seconds, respectively. |
-| GitHub Actions | The Checks tab records **Backend Maven Verify** and **Frontend Lint and Build** for the exact current PR head. [PR checks](https://github.com/samio5/comprehensive-evaluation-system/pull/6/checks) |
+| GitHub Actions | **Backend Maven Verify** and **Frontend Lint and Build** passed on reviewed head `428e61e`. [M3 run](https://github.com/samio5/comprehensive-evaluation-system/actions/runs/51506753512) |
 
 To reproduce, prepare the disposable stack below using port 33309. Supply the seed demo password as `CES_TEST_PASSWORD`. Run `python -B tests/m3_score_results.py`, `python -B tests/m2_score_entry.py` and `python -B tests/m1_review.py` in that order from the repository root. Use a fresh seed for repeats. `CES_TEST_EVIDENCE` optionally points to an existing screenshot directory. Local logs, screenshots and separate proof files from the corrected run are under `%LOCALAPPDATA%\Temp\ces-m3-scope-fix`.
 

@@ -106,7 +106,8 @@ public class ScoreCalculationService {
         BigDecimal weight = weighted && input.type() != CategoryType.DEDUCTION ? input.weight() : null;
         BigDecimal contribution = input.type() == CategoryType.DEDUCTION ? points.negate()
                 : weight == null ? points : points.multiply(weight);
-        return new Item(input.name(), input.type(), points, weight, contribution);
+        BigDecimal rawPoints = input.type() == CategoryType.BONUS ? input.points() : null;
+        return new Item(input.name(), input.type(), points, weight, contribution, rawPoints);
     }
 
     private BigDecimal sumPoints(List<Item> items, CategoryType type) {
