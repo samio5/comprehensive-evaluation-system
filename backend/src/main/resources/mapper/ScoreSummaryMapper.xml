@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sam.evaluation.mapper.ScoreSummaryMapper">
+    <select id="selectClassOptions" resultType="com.sam.evaluation.dto.ScoreResultView$ClassOption">
+        SELECT c.id, c.name, m.id AS major_id, m.name AS major_name
+        FROM clazz c
+        JOIN major m ON m.id = c.major_id
+        <if test="classIds != null">
+            WHERE c.id IN
+            <foreach collection="classIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+        </if>
+        ORDER BY c.name, c.id
+    </select>
+
+    <!-- Load the roster and its inputs in one statement, so they come from one committed view. -->
+    <select id="selectCalculationItems" resultType="com.sam.evaluation.mapper.ScoreSummaryMapper$CalculationItem">
+        WITH roster AS (
+            SELECT u.id, u.class_id, c.major_id
+            FROM sys_user u
+            JOIN clazz c ON c.id = u.class_id
+            WHERE u.role IN ('STUDENT', 'CLASS_REP') AND c.major_id IN
+            <foreach collection="majorIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+        ),
+        items AS (
+            SELECT r.id AS student_id, c.id AS category_id, 'Academic score' AS name, 'BASE' AS type,
+                   COALESCE(b.academic_score, 0.00) AS points, c.weight, c.max_points AS maximum
+            FROM roster r
+            LEFT JOIN base_score b ON b.student_id = r.id AND b.period_id = #{periodId}
+            LEFT JOIN eval_category c ON c.type = 'BASE' AND c.enabled = 1
+            UNION ALL
+            SELECT a.student_id, c.id, c.name, 'BONUS', SUM(a.final_points), c.weight, c.max_points
+            FROM roster r
+            JOIN bonus_application a ON a.student_id = r.id
+            JOIN eval_category c ON c.id = a.category_id
+            WHERE a.period_id = #{periodId} AND a.status = 'APPROVED' AND a.final_points IS NOT NULL
+            GROUP BY a.student_id, c.id, c.name, c.weight, c.max_points
+            UNION ALL
+            SELECT d.student_id, c.id, c.name, 'DEDUCTION', SUM(d.points), c.weight, c.max_points
+            FROM roster r
+            JOIN deduction_record d ON d.student_id = r.id
+            JOIN eval_category c ON c.id = d.category_id
+            WHERE d.period_id = #{periodId}
+            GROUP BY d.student_id, c.id, c.name, c.weight, c.max_points
+        )
+        SELECT r.id AS student_id, r.class_id, r.major_id, i.name, i.type, i.points, i.weight, i.maximum
+        FROM roster r JOIN items i ON i.student_id = r.id
+        ORDER BY r.id, i.type, i.category_id
+    </select>
+
+    <insert id="upsert">
+        INSERT INTO score_summary (student_id, period_id, class_id, major_id, base_score, bonus_score,
+            deduction_score, total_score, calculated_at, score_mode, breakdown_json)
+        VALUES (#{studentId}, #{periodId}, #{classId}, #{majorId}, #{baseScore}, #{bonusScore},
+            #{deductionScore}, #{totalScore}, #{calculatedAt}, #{scoreMode}, #{breakdownJson})
+        ON DUPLICATE KEY UPDATE class_id = VALUES(class_id), major_id = VALUES(major_id),
+            base_score = VALUES(base_score), bonus_score = VALUES(bonus_score),
+            deduction_score = VALUES(deduction_score), total_score = VALUES(total_score),
+            calculated_at = VALUES(calculated_at), score_mode = VALUES(score_mode), breakdown_json = VALUES(breakdown_json)
+    </insert>
+
+    <!-- Snapshots for transferred or reclassified accounts become visible after recalculation. -->
+    <sql id="currentRoster">
+        JOIN sys_user u ON u.id = s.student_id AND u.class_id = s.class_id AND u.role IN ('STUDENT', 'CLASS_REP')
+        JOIN clazz c ON c.id = s.class_id AND c.major_id = s.major_id
+        WHERE s.period_id = #{periodId} AND s.score_mode IS NOT NULL
+    </sql>
+
+    <sql id="ranked">
+        SELECT s.id, s.student_id, u.real_name AS student_name, c.name AS class_name,
+               s.class_id, s.major_id, s.base_score, s.bonus_score, s.deduction_score, s.total_score,
+               s.class_rank, s.major_rank,
+               RANK() OVER (PARTITION BY s.period_id, s.class_id ORDER BY s.total_score DESC) AS new_class_rank,
+               RANK() OVER (PARTITION BY s.period_id, s.major_id ORDER BY s.total_score DESC) AS new_major_rank
+        FROM score_summary s
+        <include refid="currentRoster"/>
+    </sql>
+
+    <select id="selectRankChanges" resultType="com.sam.evaluation.mapper.ScoreSummaryMapper$RankChange">
+        SELECT id, new_class_rank AS class_rank, new_major_rank AS major_rank
+        FROM (<include refid="ranked"/>) ranked
+        WHERE new_class_rank != class_rank OR new_major_rank != major_rank
+        ORDER BY id
+    </select>
+
+    <select id="selectRankings" resultType="com.sam.evaluation.dto.ScoreResultView$RankingRow">
+        SELECT student_id, student_name, class_name, base_score, bonus_score, deduction_score, total_score,
+               <choose>
+                   <when test="majorId != null">new_major_rank</when>
+                   <otherwise>new_class_rank</otherwise>
+               </choose> AS ranking
+        FROM (<include refid="ranked"/>) ranked
+        WHERE 1 = 1
+        <if test="majorId != null">AND major_id = #{majorId}</if>
+        <!-- Scope the returned rows only after assigning the real major ranks. -->
+        <if test="classIds != null">
+            AND class_id IN
+            <foreach collection="classIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+        </if>
+        ORDER BY ranking, student_id
+    </select>
+
+    <select id="selectCurrentSummary" resultType="com.sam.evaluation.entity.ScoreSummary">
+        SELECT s.id, s.student_id, s.period_id, s.class_id, s.major_id, s.base_score, s.bonus_score,
+               s.deduction_score, s.total_score, s.calculated_at, s.score_mode, s.breakdown_json,
+               ranked.new_class_rank AS class_rank, ranked.new_major_rank AS major_rank
+        FROM (<include refid="ranked"/>) ranked
+        JOIN score_summary s ON s.id = ranked.id
+        WHERE ranked.student_id = #{studentId} AND ranked.class_id = #{classId}
+    </select>
+</mapper>
