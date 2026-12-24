@@ -126,6 +126,8 @@ erDiagram
     decimal total_score
     int class_rank
     int major_rank
+    varchar score_mode
+    text breakdown_json
   }
 ```
 
@@ -140,7 +142,7 @@ erDiagram
 | Points as `DECIMAL(6,2)` | Scores like 2.5 points must add up exactly. `FLOAT` would give rounding errors in totals. |
 | `version` column on `bonus_application` | Optimistic locking: if two reviewers act on the same application at once, the second update fails instead of overwriting the first. |
 | `review_record` keeps every action | Gives a full audit trail (who, when, what, comment) for NFR-04 and the student's history timeline. |
-| `score_summary` stores results | Rankings are read often and calculated rarely, so the result of each calculation is saved. |
+| `score_summary` stores results | Save the calculated totals, ranks and itemized breakdown together for each student and period. |
 | `score_mode` on `eval_period` | Switching between "sum" and "weighted" totals is a setting, not a code change. |
 | Status and role stored as `VARCHAR` with `CHECK` | Readable in the database and easy to map to Java enums; MySQL 8.0.16+ enforces `CHECK`. |
 
@@ -279,3 +281,5 @@ Indexes: `(student_id, period_id)`, `(status)`.
 | base_score, bonus_score, deduction_score, total_score | DECIMAL(7,2) | no | |
 | class_rank, major_rank | INT | no | `RANK()`, ties share a rank |
 | calculated_at | DATETIME | no | |
+| score_mode | VARCHAR(16) | yes | Mode at calculation time |
+| breakdown_json | TEXT | yes | Applied category points and contributions at calculation time |

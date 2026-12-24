@@ -48,6 +48,7 @@ mysql -u root -p < sql/seed.sql     # organization, rules, test accounts and dem
 ```
 
 Running `schema.sql` again drops and recreates the database.
+To upgrade an existing M2 database with its data intact, apply [the M3 migration](sql/migrations/003_score_result_snapshot.sql) once.
 
 ### 2. Start the backend
 
@@ -95,6 +96,10 @@ curl -X POST http://localhost:8080/api/auth/login \
      -H "Content-Type: application/json" \
      -d '{"username":"student","password":"123456"}'
 ```
+
+To publish the demo scores, sign in as `advisor` or `admin`, open **Rankings**, select the active
+period and **2024 Computer Science 1**, and click **Recalculate**. The initial totals for Zhang Wei
+and Huang Li are 85.00 and 74.00. Sign in as `student` to see Zhang Wei's breakdown under **My Score**.
 
 ## Test accounts
 
