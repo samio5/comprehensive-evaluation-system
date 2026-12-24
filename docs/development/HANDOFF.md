@@ -2,8 +2,16 @@
 
 Start with [project status](PROJECT_STATUS.md), [test results](TEST_RESULTS.md), [decisions](DECISIONS.md) and the relevant row of the [master plan](MASTER_PLAN.md). Use [change requests](CHANGE_REQUESTS.md) for acceptance criteria.
 
+## Milestone 6 on 2026-12-23 and 2026-12-24
+
+- Started `feature/reports-statistics` from the verified M5 merge at `cb9dcb5`. The local `docs/m5-merge-handoff` branch remains at `1fc5f3d`.
+- Advisors and administrators can download the current class or major ranking from **Rankings** or **Export**, and download an individual workbook from the student's score breakdown. For incomplete major publication, class ranking sheets remain available and the individual report marks the major rank unavailable. The individual workbook retains the published item values including raw points where available.
+- **Statistics** uses the selected period and available class or major scope. It shows published totals by score range, submitted applications by category and current review progress. [Definitions and verification](TEST_RESULTS.md)
+- Deploy over the M5 database with the existing score snapshots. M6 uses the existing EasyExcel and POI dependency setup and adds ECharts 6.1.0 through the frontend lockfile. The [verification record](TEST_RESULTS.md) gives the disposable stack setup and evidence paths.
+
 ## Milestone 5 on 2026-12-23
 
+- GitHub merged PR 9 into protected `main` at `cb9dcb5e1a045b4db248d9d884d9d82d2617002e`. The final review cleared 16 files at `7998f5c3eec81ccf5e55aa14926cad53e18c82e4`. **Backend Maven Verify** and **Frontend Lint and Build** passed on that head. The merge tree matched the reviewed head. [PR 9](https://github.com/samio5/comprehensive-evaluation-system/pull/9) · [M5 CI run](https://github.com/samio5/comprehensive-evaluation-system/actions/runs/51524194653)
 - CR-6B extends the application detail timeline. It shows initial submissions, resubmissions, representative and advisor decisions, status changes, comments and times in timestamp and event ID order. New events retain the actor's ID and event-time name. Legacy events retain the actor ID and mark the displayed account name as current.
 - Stop the API and apply the [M5 migration](../../sql/migrations/005_review_audit_trail.sql) once on M3 or M4 data. MySQL blocks event updates and deletes and prevents deletion of an application or account referenced by an event. Unsubmitted drafts can still be deleted. Keep foreign key checks enabled and schema privileges separate from the runtime account.
 - The verified application revision is `e6842b49242a8e2c0b650985a2b7a27da3920b40`. M5 started from M4's live merge at `2ce2937`. The local `docs/m4-merge-handoff` branch still points to `65d0a3c`. See the [verification record](TEST_RESULTS.md) for the original MVP, upgrade, regressed workflows and screenshot paths.
@@ -56,4 +64,4 @@ Start with [project status](PROJECT_STATUS.md), [test results](TEST_RESULTS.md),
 
 ## Approval boundary
 
-The coordinating chat authorized M5. M6 covers reporting exports and statistics. Peer testing follows.
+The coordinating chat authorized M6 through verification and merge. M7 owns the course test-case table and genuine peer testing.
