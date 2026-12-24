@@ -6,6 +6,7 @@ import com.sam.evaluation.dto.ScoreResultView.Breakdown;
 import com.sam.evaluation.dto.ScoreResultView.RankingRow;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 import java.io.ByteArrayOutputStream;
@@ -21,12 +22,14 @@ final class ReportWorkbook {
     private final XSSFWorkbook workbook = new XSSFWorkbook();
     private final CellStyle header = workbook.createCellStyle();
     private final CellStyle decimal = workbook.createCellStyle();
+    private final CellStyle wrappingText = workbook.createCellStyle();
 
     private ReportWorkbook() {
         var font = workbook.createFont();
         font.setBold(true);
         header.setFont(font);
         decimal.setDataFormat(workbook.createDataFormat().getFormat("0.00######"));
+        wrappingText.setWrapText(true);
     }
 
     static byte[] rankings(String period, String scopeLabel, String scopeName, List<RankingRow> rankings) {
@@ -43,6 +46,7 @@ final class ReportWorkbook {
             }
             if (rankings.isEmpty()) {
                 report.row(sheet, 4, false, "No published results for this selection");
+                sheet.addMergedRegion(new CellRangeAddress(4, 4, 0, 6));
             }
         });
     }
@@ -117,6 +121,7 @@ final class ReportWorkbook {
                 }
             } else if (value != null) {
                 cell.setCellValue(value.toString());
+                cell.setCellStyle(wrappingText);
             }
             if (headings) {
                 cell.setCellStyle(header);

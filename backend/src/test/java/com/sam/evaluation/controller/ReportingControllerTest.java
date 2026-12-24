@@ -186,6 +186,7 @@ class ReportingControllerTest extends ApiTestSupport {
             var sheet = report.getSheet("Rankings");
             assertThat(sheet.getRow(1).getCell(1).getStringCellValue()).isEqualTo(name);
             assertThat(sheet.getLastRowNum()).isEqualTo(ranks.size() + 3);
+            assertThat(sheet.getRow(4).getCell(2).getCellStyle().getWrapText()).isTrue();
             for (int index = 0; index < ranks.size(); index++) {
                 int row = index + 4;
                 JsonNode item = ui.get(index);
