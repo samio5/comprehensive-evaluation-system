@@ -33,6 +33,10 @@ public interface ScoreSummaryMapper extends BaseMapper<ScoreSummary> {
     ScoreSummary selectCurrentSummary(@Param("periodId") Long periodId, @Param("studentId") Long studentId,
                                       @Param("classId") Long classId);
 
+    List<BucketCount> countPublishedScores(@Param("periodId") Long periodId, @Param("classIds") List<Long> classIds);
+
+    record BucketCount(int bucket, long count) {}
+
     record CalculationItem(Long studentId, Long classId, Long majorId, String name, CategoryType type,
                            BigDecimal points, BigDecimal weight, BigDecimal maximum) {}
 
