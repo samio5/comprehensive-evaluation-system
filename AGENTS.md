@@ -17,6 +17,12 @@ Read [the handoff](docs/development/HANDOFF.md) and [project status](docs/develo
 3. Follow the existing type(scope): summary format. Preserve authorship and history. Never backdate, force-push or add AI attribution trailers. Keep the required academic AI Usage Log accurate.
 4. Record actual results and outstanding risks. Update project status and replace stale handoff details at milestone boundaries. Distinguish local, pushed and merged work.
 
+## Milestone pull requests
+
+Approval to start a milestone authorizes the milestone thread to open, review, fix and merge its pull request. Report actionable findings and fix those within the approved scope without waiting for another prompt. Ask the user when a finding requires a scope change or an unresolved business decision.
+
+After publishing fixes, rerun the applicable verification and perform a fresh review of the full PR diff at its latest head. Repeat the fix, verification and review cycle for any new findings. Merge only when the final review finds no remaining actionable issues, the required checks have passed on the reviewed head, and GitHub's merge requirements are satisfied. If the PR head changes, repeat the final review and verify the checks for the new head. Verify the merge and record the review outcome, checks and merge revision in the milestone handoff and status.
+
 ## Knowledge graph
 
 When the user types /graphify, use the installed graphify skill or its instructions before doing anything else.
