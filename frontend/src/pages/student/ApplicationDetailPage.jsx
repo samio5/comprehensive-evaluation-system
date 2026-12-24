@@ -5,21 +5,27 @@ import { useAuth } from '@/auth/AuthContext'
 import AttachmentList from '@/components/AttachmentList'
 import PageHeader from '@/components/PageHeader'
 import StatusBadge from '@/components/StatusBadge'
-import { APPLICATION_REFRESH_MS, isEditable } from '@/lib/status'
+import { APPLICATION_REFRESH_MS, isEditable, STATUS_LABELS } from '@/lib/status'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useApi } from '@/hooks/useApi'
 import { api } from '@/lib/api'
-import { formatDateTime, formatPoints } from '@/lib/format'
+import { formatPoints } from '@/lib/format'
 
 const ACTION_LABELS = {
   SUBMIT: 'Submitted',
   APPROVE: 'Approved',
-  CONFIRM: 'Confirmed',
+  CONFIRM: 'Final approval',
   REJECT: 'Rejected',
   RETURN: 'Returned for changes',
+}
+
+const TIER_LABELS = {
+  0: 'Student',
+  1: 'Class representative',
+  2: 'Advisor',
 }
 
 const WAITING = {
@@ -99,9 +105,18 @@ export default function ApplicationDetailPage() {
               {app.reviews.map((r) => (
                 <li key={r.id} className="relative flex flex-col gap-1 text-sm">
                   <span className="absolute top-1.5 -left-[1.3rem] size-2 rounded-full bg-primary" />
-                  <span className="text-muted-foreground">{formatDateTime(r.createdAt)}</span>
-                  <span><span className="font-medium">{r.reviewerName}</span> {ACTION_LABELS[r.action]?.toLowerCase()}</span>
-                  {r.comment && <span className="text-muted-foreground">“{r.comment}”</span>}
+                  <span className="font-medium">
+                    {r.action === 'SUBMIT' && r.fromStatus === 'RETURNED' ? 'Resubmitted' : ACTION_LABELS[r.action]}
+                  </span>
+                  <span className="text-muted-foreground">
+                    {TIER_LABELS[r.tier]} · Account #{r.reviewerId}
+                    {r.reviewerName && ` · ${r.reviewerName}${r.reviewerNameRecorded ? '' : ' (current name)'}`}
+                  </span>
+                  <span className="text-muted-foreground">
+                    <time dateTime={r.createdAt.replace(' ', 'T')}>{r.createdAt.replace('T', ' ')}</time>
+                    {' · '}{STATUS_LABELS[r.fromStatus]} → {STATUS_LABELS[r.toStatus]}
+                  </span>
+                  {r.comment && <span className="whitespace-pre-wrap break-words text-muted-foreground">“{r.comment}”</span>}
                 </li>
               ))}
               {WAITING[app.status] && (

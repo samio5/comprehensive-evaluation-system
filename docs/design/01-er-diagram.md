@@ -101,10 +101,13 @@ erDiagram
     bigint id PK
     bigint application_id FK
     bigint reviewer_id FK
+    varchar reviewer_name
     tinyint tier
     varchar action
     varchar from_status
     varchar to_status
+    varchar comment
+    datetime created_at
   }
   base_score {
     bigint id PK
@@ -245,13 +248,17 @@ Indexes: `(student_id, period_id)`, `(status)`.
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | id | BIGINT | no | PK |
-| application_id | BIGINT | no | FK → bonus_application.id |
+| application_id | BIGINT | no | FK → bonus_application.id, restricts deletion |
 | reviewer_id | BIGINT | no | FK → sys_user.id (the student for SUBMIT) |
+| reviewer_name | VARCHAR(32) | yes | Display name saved at the event. Legacy rows have the actor ID only |
 | tier | TINYINT | no | 0 = student action, 1 = class rep, 2 = advisor |
 | action | VARCHAR(16) | no | `SUBMIT`, `APPROVE`, `REJECT`, `RETURN`, `CONFIRM` |
 | from_status, to_status | VARCHAR(20) | no | |
 | comment | VARCHAR(500) | yes | required for REJECT and RETURN |
-| created_at | DATETIME | no | |
+| created_at | DATETIME | no | History sorts by this time, then by event ID |
+
+MySQL rejects changes to existing review rows. Each application decision appends its event in the
+same transaction. A `SUBMIT` from `RETURNED` appears as a resubmission.
 
 ### base_score
 | Column | Type | Null | Notes |
