@@ -25,4 +25,8 @@ public interface BonusApplicationMapper extends BaseMapper<BonusApplication> {
     List<BonusApplication> selectReviewQueue(@Param("status") ApplicationStatus status,
                                              @Param("classIds") List<Long> classIds,
                                              @Param("reviewerId") Long reviewerId);
+
+    List<SubmissionCount> countSubmissions(@Param("periodId") Long periodId, @Param("classIds") List<Long> classIds);
+
+    record SubmissionCount(Long categoryId, String categoryName, ApplicationStatus status, long count) {}
 }

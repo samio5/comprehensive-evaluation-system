@@ -107,7 +107,7 @@ public class ScoreResultService {
         }
     }
 
-    private List<Long> selectedClassIds(LoginUser actor, Long classId, Long majorId) {
+    List<Long> selectedClassIds(LoginUser actor, Long classId, Long majorId) {
         if ((classId == null) == (majorId == null)) {
             throw BusinessException.badRequest("Select exactly one class or major");
         }
@@ -129,7 +129,7 @@ public class ScoreResultService {
         return inMajor;
     }
 
-    private List<Long> visibleClassIds(LoginUser actor) {
+    List<Long> visibleClassIds(LoginUser actor) {
         return switch (actor.role()) {
             case ADMIN -> null;
             case ADVISOR -> scope.advisorClassIds(actor.id());

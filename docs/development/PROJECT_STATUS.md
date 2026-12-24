@@ -1,6 +1,6 @@
 # Project status
 
-Milestone 5 adds an append-only review timeline with clear resubmission and tier labels and an actor name recorded at each new event. The application revision `e6842b4` passed local verification on both an upgraded database and fresh MySQL 8. [M5 evidence](TEST_RESULTS.md)
+Milestone 5 merged into `main` at `cb9dcb5e1a045b4db248d9d884d9d82d2617002e` from reviewed head `7998f5c3eec81ccf5e55aa14926cad53e18c82e4`. Both required CI jobs passed on that head. [PR 9](https://github.com/samio5/comprehensive-evaluation-system/pull/9) · [M5 evidence](TEST_RESULTS.md)
 
 Milestone 4 merged into `main` at [`2ce2937`](https://github.com/samio5/comprehensive-evaluation-system/commit/2ce2937d8d86d9597a92ff5c5fc49be313fd6ac3) from reviewed head `9db306c`. Both CI jobs passed on that head. [PR 8](https://github.com/samio5/comprehensive-evaluation-system/pull/8) · [M4 evidence](TEST_RESULTS.md)
 
@@ -18,7 +18,7 @@ Milestone 3 merged into `main` at [`db92c45`](https://github.com/samio5/comprehe
 | GitHub Actions | **Backend Maven Verify** and **Frontend Lint and Build** passed on the final M2 PR head `f4ead91`, M3 PR head `428e61e` and M4 PR head `9db306c`. [M2 run](https://github.com/samio5/comprehensive-evaluation-system/actions/runs/51451831023) · [M3 run](https://github.com/samio5/comprehensive-evaluation-system/actions/runs/51506753512) · [M4 run](https://github.com/samio5/comprehensive-evaluation-system/actions/runs/51520393642) |
 | CR-6A (M4) | Administrator cap and approved-only calculation reuse the MVP's `max_points` and calculation paths. My Score shows raw and effective bonus points from the same publication. Older snapshots retain their published scores and show raw points as unavailable until recalculation. The instructor example and decimal cap change passed in Chrome and REST. [M4 evidence](TEST_RESULTS.md) |
 | CR-6B (M5) | The timeline distinguishes submission rounds and records both review tiers. MySQL blocks event updates, event deletes and parent deletes with history. Upgraded rows retain their original fields and actor IDs. The timeline marks names resolved from current accounts. [M5 evidence](TEST_RESULTS.md) |
-| Reports and charts | Excel export and statistics outstanding |
+| Reports and charts (M6) | Staff ranking and individual Excel reports and scoped statistics are on `feature/reports-statistics`. [M6 evidence](TEST_RESULTS.md) |
 | QA and defense | Independent regression suites ran. Peer testing, the course test-case table, report, slides and rehearsal remain pending. |
 
 See [test evidence](TEST_RESULTS.md) and [next steps](HANDOFF.md). Replace stale entries as work is verified.
