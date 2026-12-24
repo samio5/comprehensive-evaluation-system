@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 
 import { AuthProvider } from '@/auth/AuthContext'
@@ -23,6 +24,8 @@ import ApplicationDetailPage from '@/pages/student/ApplicationDetailPage'
 import ApplicationFormPage from '@/pages/student/ApplicationFormPage'
 import MyApplicationsPage from '@/pages/student/MyApplicationsPage'
 
+const StatisticsPage = lazy(() => import('@/pages/results/StatisticsPage'))
+
 /** Pages that are already built. Every other menu entry shows a placeholder for now. */
 const PAGES = {
   '/': HomePage,
@@ -34,6 +37,8 @@ const PAGES = {
   '/my-score': ScoreBreakdownPage,
   '/ranking': RankingsPage,
   '/rankings': RankingsPage,
+  '/statistics': StatisticsPage,
+  '/export': () => <RankingsPage exportOnly />,
   '/admin/majors': MajorsPage,
   '/admin/classes': ClassesPage,
   '/admin/users': UsersPage,
@@ -61,7 +66,9 @@ export default function App() {
                     path={path}
                     element={
                       <RequireAuth roles={roles}>
-                        {Page ? <Page /> : <PlaceholderPage title={label} description={description} />}
+                        <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Loading page…</p>}>
+                          {Page ? <Page /> : <PlaceholderPage title={label} description={description} />}
+                        </Suspense>
                       </RequireAuth>
                     }
                   />

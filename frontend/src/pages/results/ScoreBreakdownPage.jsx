@@ -11,6 +11,8 @@ import { useApi } from '@/hooks/useApi'
 import { api } from '@/lib/api'
 import { formatDateTime, formatPoints } from '@/lib/format'
 
+import ReportDownload from './ReportDownload'
+
 const TYPE_LABELS = { BASE: 'Base', BONUS: 'Bonus', DEDUCTION: 'Deduction' }
 const SCORE_COLUMNS = ['Item', 'Type', 'Raw points', 'Effective points']
 
@@ -30,7 +32,13 @@ export default function ScoreBreakdownPage() {
     <div className="flex flex-col gap-6">
       <PageHeader title={studentId ? 'Score Breakdown' : 'My Score'}
         description={score ? `${score.studentName} · ${score.className}` : 'Calculated evaluation results for the selected period.'}>
-        {studentId && <Button variant="outline" asChild><Link to="/rankings">Back to rankings</Link></Button>}
+        {studentId && <div className="flex flex-wrap gap-2">
+          <Button variant="outline" asChild><Link to="/rankings">Back to rankings</Link></Button>
+          <ReportDownload path={`/reports/students/${studentId}.xlsx`} params={{ periodId }}
+            filename={`student-${studentId}-period-${periodId}.xlsx`} disabled={!score || Boolean(error)}>
+            Download student report
+          </ReportDownload>
+        </div>}
       </PageHeader>
       <div className="max-w-sm">
         <ScopeSelect id="breakdown-period" label="Period" value={periodId} options={periods}
