@@ -12,6 +12,7 @@ import { api } from '@/lib/api'
 import { formatDateTime, formatPoints } from '@/lib/format'
 
 const TYPE_LABELS = { BASE: 'Base', BONUS: 'Bonus', DEDUCTION: 'Deduction' }
+const SCORE_COLUMNS = ['Item', 'Type', 'Raw points', 'Effective points']
 
 export default function ScoreBreakdownPage() {
   const { studentId } = useParams()
@@ -59,11 +60,14 @@ export default function ScoreBreakdownPage() {
             ))}
           </div>
           <p className="text-sm text-muted-foreground">Calculated {formatDateTime(score.calculatedAt)}</p>
-          <DataTableCard columns={weighted ? ['Item', 'Type', 'Points', 'Weight', 'Contribution'] : ['Item', 'Type', 'Points']}
+          <DataTableCard columns={weighted ? [...SCORE_COLUMNS, 'Weight', 'Contribution'] : SCORE_COLUMNS}
             items={score.items} renderRow={(item) => (
               <TableRow key={`${item.type}-${item.name}`}>
                 <TableCell className="font-medium">{item.name}</TableCell>
                 <TableCell>{TYPE_LABELS[item.type]}</TableCell>
+                <TableCell className="tabular-nums">
+                  {item.type === 'BONUS' ? (item.rawPoints == null ? 'Unavailable' : formatPoints(item.rawPoints)) : '–'}
+                </TableCell>
                 <TableCell className="tabular-nums">{item.type === 'DEDUCTION' && '−'}{formatPoints(item.points)}</TableCell>
                 {weighted && <>
                   <TableCell className="tabular-nums">{item.weight == null ? '–' : formatPoints(item.weight)}</TableCell>

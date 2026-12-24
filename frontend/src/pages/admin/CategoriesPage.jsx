@@ -191,7 +191,7 @@ export default function CategoriesPage() {
               </Field>
               <Field>
                 <FieldLabel htmlFor="cat-max">Max points</FieldLabel>
-                <Input id="cat-max" type="number" step="0.5" min={0} value={form.maxPoints}
+                <Input id="cat-max" type="number" step="0.01" min={0} max={1000} value={form.maxPoints}
                   onChange={(e) => setForm({ ...form, maxPoints: e.target.value })} required />
               </Field>
               <Field>
