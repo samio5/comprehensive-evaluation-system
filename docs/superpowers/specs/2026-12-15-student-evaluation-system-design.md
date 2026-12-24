@@ -141,14 +141,19 @@ RETURNED ──edit & resubmit──▶ PENDING_REP
 ## 9. Score calculation
 
 Default formula (configurable by admin):
-**Total = Base academic score + Σ approved bonus points (each category capped at its max) − Σ deductions**
+**Total = Base academic score + capped approved bonus category totals − capped deduction category totals**
 
-Optional weighted mode: Total = Σ (category score × category weight). The mode is a setting on the
-evaluation period so the expected change request ("use weights instead") is a configuration change.
+Optional weighted mode multiplies the base score and each capped bonus category total by their
+configured category weights, then subtracts the capped deduction category totals at full value.
+The mode is a setting on the evaluation period. Store and rank the final total at two decimal places.
 
-Calculation runs on demand (button for advisor/admin) and after each final confirmation. Results are
-stored in `score_summary`; rankings use SQL window functions (`RANK() OVER (PARTITION BY class_id ORDER BY total DESC)`), which is
-standard, explainable SQL. Ties share a rank.
+Calculation runs on demand (button for advisor/admin) and after each final confirmation. On demand,
+it refreshes the selected class or the caller's eligible classes in the selected major. Confirmation
+refreshes each applicant's score and breakdown in the application's period. Staff can use on-demand
+calculation after edits to base scores, deductions or scoring settings. Class and major rankings
+use SQL window functions partitioned by period and cohort. Major ranks are available after the
+whole cohort has published results in the same score mode. Ties share a rank. Advisor class
+filters apply after major ranking.
 
 ## 10. Screens
 

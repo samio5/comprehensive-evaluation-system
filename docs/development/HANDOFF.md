@@ -2,12 +2,20 @@
 
 Start with [project status](PROJECT_STATUS.md), [test results](TEST_RESULTS.md), [decisions](DECISIONS.md) and the relevant row of the [master plan](MASTER_PLAN.md). Use [change requests](CHANGE_REQUESTS.md) for acceptance criteria.
 
+## Milestone 3 on 2026-12-23
+
+- Live `main` was at the M2 merge `674fbe9` and matched local `main`. Branched from that revision with Sam's repository-local author identity. The feature branch is pushed and its PR is open for Sam's review. [PR 6](https://github.com/samio5/comprehensive-evaluation-system/pull/6)
+- The independently verified original MVP application and regression revision is [`729e76e8f62ba88df60c98856de69866a21aa3ee`](https://github.com/samio5/comprehensive-evaluation-system/commit/729e76e8f62ba88df60c98856de69866a21aa3ee). It includes the write-scope fix found in review. Java 21 passed 123 H2 tests. Frontend install, lint and build passed. The M3, M2 and M1 REST and four-role Chrome checks passed on fresh MySQL 8.0.46. [Verification record](TEST_RESULTS.md) · [PR checks](https://github.com/samio5/comprehensive-evaluation-system/pull/6/checks)
+- Final confirmation publishes each applicant's scores for the application's period. Decisions, audit entries and result updates share the same transaction. After edits to base scores, deductions or scoring settings, **Rankings → Recalculate** publishes the selected class or the advisor's assigned classes in the selected major. An administrator can publish the whole major. Major ranks require a complete cohort in one score mode and the window query ranks it before advisor rows are filtered. A WEIGHTED period uses one enabled academic base category.
+- For an existing M2 database, apply the [additive snapshot migration](../../sql/migrations/003_score_result_snapshot.sql) once. The disposable API, Vite and MySQL listeners were stopped. The corrected run's logs, screenshots and separate proof storage are under `%LOCALAPPDATA%\Temp\ces-m3-scope-fix`.
+- CR-6A overlaps with the existing category maximum and the approved MVP's effective bonus cap. M4 still owns the raw-versus-effective personal breakdown and change acceptance. CR-6B overlaps with M1's event history and application detail. M5 still owns immutable history acceptance, including the application deletion cascade and timestamp ties. Both earlier instructor checkpoints were completed. Peer testing remains pending.
+
 ## Milestone 2 on 2026-12-23
 
-- Fast-forwarded local `main` to `fd45cd3` after confirming the M1 merge on GitHub. Published M2 on `feature/score-entry` under Sam's existing repository author identity. GitHub records the merge status. [PR 5](https://github.com/samio5/comprehensive-evaluation-system/pull/5)
+- Fast-forwarded local `main` to `fd45cd3` after confirming the M1 merge on GitHub. Published M2 on `feature/score-entry` under Sam's existing repository author identity. GitHub merged M2 at `674fbe9`. [PR 5](https://github.com/samio5/comprehensive-evaluation-system/pull/5)
 - Advisors and administrators can save base academic scores, import the scoped workbook and add disciplinary deductions. The active period is selected by default. Imports apply all valid changes in one transaction, require explicit replacement of different saved values and preserve the actor on identical retries. Deductions preserve earlier records.
 - The application and regression revision `a00b03e` passed 115 Maven/H2 tests, frontend lint and build, and M2 and M1 browser and REST workflows on disposable MySQL 8. See the [verification record](TEST_RESULTS.md).
-- GitHub Actions passed **Backend Maven Verify** and **Frontend Lint and Build** on PR head `a00b03e`. GitHub publishes results for the current PR head in the Checks tab. [Verified run](https://github.com/samio5/comprehensive-evaluation-system/actions/runs/51392001250) · [Current PR checks](https://github.com/samio5/comprehensive-evaluation-system/pull/5/checks)
+- GitHub Actions passed **Backend Maven Verify** and **Frontend Lint and Build** on the final M2 PR head `f4ead91`. [Verified run](https://github.com/samio5/comprehensive-evaluation-system/actions/runs/51451831023)
 - The disposable run used MySQL port 33308 and separate proof storage. The API, Vite and MySQL listeners were stopped. Local verification logs and test uploads are under `%TEMP%\ces-m2-fd45cd3-2a4658bf559e6`.
 - Final review caught and fixed a deduction reason validation gap for Unicode whitespace. All 115 Maven/H2 tests and the M2 MySQL REST and Chrome suite passed again. Final review logs and separate proof storage are under `%TEMP%\ces-m2-final-review-6a87316015016`.
 
@@ -35,4 +43,4 @@ Start with [project status](PROJECT_STATUS.md), [test results](TEST_RESULTS.md),
 
 ## Approval boundary
 
-M1 and M2 cover the December 20 review and score-entry work. The coordinating chat owns approval for later milestones. M3 covers calculation, ranking and original MVP verification. CR-6A, CR-6B, Excel reporting exports, statistics and peer testing remain pending.
+M3 covers calculation, ranking and original MVP verification. The coordinating chat owns approval for later milestones. M4 covers CR-6A, M5 covers CR-6B and M6 covers reporting exports and statistics. Peer testing follows.

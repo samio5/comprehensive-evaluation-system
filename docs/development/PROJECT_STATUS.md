@@ -1,6 +1,6 @@
 # Project status
 
-Milestone 2 score entry verified and submitted against `main` on 2026-12-23. GitHub records the merge status. Recheck live refs before resuming. [PR 5](https://github.com/samio5/comprehensive-evaluation-system/pull/5)
+Milestone 3 was independently reverified on 2026-12-23 after correcting advisor write scope. Its PR is open for Sam's review. The verified original MVP application and regression revision is [`729e76e8f62ba88df60c98856de69866a21aa3ee`](https://github.com/samio5/comprehensive-evaluation-system/commit/729e76e8f62ba88df60c98856de69866a21aa3ee). [PR 6](https://github.com/samio5/comprehensive-evaluation-system/pull/6)
 
 | Area | Evidence and limitations |
 | --- | --- |
@@ -9,11 +9,12 @@ Milestone 2 score entry verified and submitted against `main` on 2026-12-23. Git
 | Dec 18–19 | Independently checked on MySQL with four-role browser coverage. M1 fixed and regression-tested the stale status on the open list and detail |
 | Design and MVP/Git checkpoints | Student confirmed both completed. Instructor checkpoints and independent software verification are separate |
 | Review (M1) | Two-tier queues, protected proof access, decisions, resubmissions, history and atomic batches merged into `main` at `fd45cd3`. Rechecked on M2's disposable MySQL stack. [PR 4](https://github.com/samio5/comprehensive-evaluation-system/pull/4) |
-| Score entry (M2) | Manual and Excel base scores, scoped deduction entries and historical listings verified on H2 and MySQL. PR 5 contains the application, regressions and final review fix. [PR 5](https://github.com/samio5/comprehensive-evaluation-system/pull/5) |
-| GitHub Actions | **Backend Maven Verify** and **Frontend Lint and Build** passed on `a00b03e`. These checks can be required once the workflow reaches `main`. [Verified run](https://github.com/samio5/comprehensive-evaluation-system/actions/runs/51392001250) · [Current PR checks](https://github.com/samio5/comprehensive-evaluation-system/pull/5/checks) |
-| Calculation and ranking | Design and summary table exist. Calculation, ranking and personal results need implementation and tests |
-| CR-6A and CR-6B | Both assigned. Existing supporting structures identified. Acceptance pending |
+| Score entry (M2) | Manual and Excel base scores, scoped deductions and historical listings merged into `main` at `674fbe9` and passed the M3 regression. [PR 5](https://github.com/samio5/comprehensive-evaluation-system/pull/5) |
+| Calculation and ranking (M3) | SUM and WEIGHTED summaries, scoped class and major rankings, personal breakdowns and atomic refresh passed 123 H2 tests and disposable MySQL 8 REST and Chrome workflows. Advisor recalculation writes only authorized classes, and confirmation recalculates the applicants. Major ranks use all comparable published results before filtering. [Test results](TEST_RESULTS.md) |
+| GitHub Actions | **Backend Maven Verify** and **Frontend Lint and Build** passed on M2's final PR head `f4ead91`. GitHub reports M3 checks for the current head. [M2 run](https://github.com/samio5/comprehensive-evaluation-system/actions/runs/51451831023) · [M3 checks](https://github.com/samio5/comprehensive-evaluation-system/pull/6/checks) |
+| CR-6A (M4) | M1 uses the configured category maximum per approval. M3 applies the original MVP's per-period category cap and displays effective points. The raw-versus-effective breakdown and change acceptance are pending. |
+| CR-6B (M5) | M1 records and displays submission, resubmission and both review tiers. Immutable history acceptance, including deletion and ordering checks, is pending. |
 | Reports and charts | Excel export and statistics outstanding |
-| QA and defense | Peer testing has not started. Regression suite, test table, report, slides and rehearsal outstanding |
+| QA and defense | Independent regression suites ran. Peer testing, the course test-case table, report, slides and rehearsal remain pending. |
 
 See [test evidence](TEST_RESULTS.md) and [next steps](HANDOFF.md). Replace stale entries as work is verified.

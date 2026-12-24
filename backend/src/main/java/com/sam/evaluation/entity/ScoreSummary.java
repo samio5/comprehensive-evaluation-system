@@ -3,6 +3,7 @@ package com.sam.evaluation.entity;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.sam.evaluation.common.ScoreMode;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -39,4 +40,6 @@ public class ScoreSummary {
     private Integer majorRank;
 
     private LocalDateTime calculatedAt;
+    private ScoreMode scoreMode;
+    private String breakdownJson;
 }

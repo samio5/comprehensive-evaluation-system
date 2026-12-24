@@ -197,6 +197,8 @@ CREATE TABLE score_summary (
     class_rank      INT          NOT NULL DEFAULT 0,
     major_rank      INT          NOT NULL DEFAULT 0,
     calculated_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    score_mode      VARCHAR(16)  NULL,
+    breakdown_json  TEXT         NULL,
     PRIMARY KEY (id),
     UNIQUE KEY uk_summary_student_period (student_id, period_id),
     KEY idx_summary_class (period_id, class_id),

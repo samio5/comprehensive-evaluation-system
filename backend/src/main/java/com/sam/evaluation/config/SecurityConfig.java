@@ -51,6 +51,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/review/batch-confirm").hasRole("ADVISOR")
                         .requestMatchers("/api/review", "/api/review/**").hasAnyRole("CLASS_REP", "ADVISOR")
                         .requestMatchers("/api/score-entry", "/api/score-entry/**").hasAnyRole("ADVISOR", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/score-results/recalculate").hasAnyRole("ADVISOR", "ADMIN")
                         .anyRequest().authenticated())
                 .exceptionHandling(handling -> handling
                         .authenticationEntryPoint(authHandlers)

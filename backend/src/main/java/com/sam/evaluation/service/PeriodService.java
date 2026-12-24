@@ -8,10 +8,12 @@ import com.sam.evaluation.entity.BaseScore;
 import com.sam.evaluation.entity.BonusApplication;
 import com.sam.evaluation.entity.DeductionRecord;
 import com.sam.evaluation.entity.EvalPeriod;
+import com.sam.evaluation.entity.ScoreSummary;
 import com.sam.evaluation.mapper.BaseScoreMapper;
 import com.sam.evaluation.mapper.BonusApplicationMapper;
 import com.sam.evaluation.mapper.DeductionRecordMapper;
 import com.sam.evaluation.mapper.EvalPeriodMapper;
+import com.sam.evaluation.mapper.ScoreSummaryMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,13 +29,16 @@ public class PeriodService {
     private final BonusApplicationMapper applicationMapper;
     private final BaseScoreMapper baseScoreMapper;
     private final DeductionRecordMapper deductionMapper;
+    private final ScoreSummaryMapper summaryMapper;
 
     public PeriodService(EvalPeriodMapper periodMapper, BonusApplicationMapper applicationMapper,
-                         BaseScoreMapper baseScoreMapper, DeductionRecordMapper deductionMapper) {
+                         BaseScoreMapper baseScoreMapper, DeductionRecordMapper deductionMapper,
+                         ScoreSummaryMapper summaryMapper) {
         this.periodMapper = periodMapper;
         this.applicationMapper = applicationMapper;
         this.baseScoreMapper = baseScoreMapper;
         this.deductionMapper = deductionMapper;
+        this.summaryMapper = summaryMapper;
     }
 
     /** All periods, newest start date first. */
@@ -90,14 +95,18 @@ public class PeriodService {
      *
      * @throws BusinessException 409 if applications, base scores or deductions use it
      */
+    @Transactional
     public void delete(Long id) {
-        getOrThrow(id);
+        if (periodMapper.lockById(id) == null) {
+            throw BusinessException.notFound("Period not found");
+        }
         long used = applicationMapper.selectCount(new LambdaQueryWrapper<BonusApplication>().eq(BonusApplication::getPeriodId, id))
                 + baseScoreMapper.selectCount(new LambdaQueryWrapper<BaseScore>().eq(BaseScore::getPeriodId, id))
                 + deductionMapper.selectCount(new LambdaQueryWrapper<DeductionRecord>().eq(DeductionRecord::getPeriodId, id));
         if (used > 0) {
             throw BusinessException.conflict("This period is in use and cannot be deleted");
         }
+        summaryMapper.delete(new LambdaQueryWrapper<ScoreSummary>().eq(ScoreSummary::getPeriodId, id));
         periodMapper.deleteById(id);
     }
 
