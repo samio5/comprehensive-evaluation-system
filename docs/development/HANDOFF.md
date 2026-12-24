@@ -2,8 +2,15 @@
 
 Start with [project status](PROJECT_STATUS.md), [test results](TEST_RESULTS.md), [decisions](DECISIONS.md) and the relevant row of the [master plan](MASTER_PLAN.md). Use [change requests](CHANGE_REQUESTS.md) for acceptance criteria.
 
+## Milestone 5 on 2026-12-23
+
+- CR-6B extends the application detail timeline. It shows initial submissions, resubmissions, representative and advisor decisions, status changes, comments and times in timestamp and event ID order. New events retain the actor's ID and event-time name. Legacy events retain the actor ID and mark the displayed account name as current.
+- Stop the API and apply the [M5 migration](../../sql/migrations/005_review_audit_trail.sql) once on M3 or M4 data. MySQL blocks event updates and deletes and prevents deletion of an application or account referenced by an event. Unsubmitted drafts can still be deleted. Keep foreign key checks enabled and schema privileges separate from the runtime account.
+- The verified application revision is `e6842b49242a8e2c0b650985a2b7a27da3920b40`. M5 started from M4's live merge at `2ce2937`. The local `docs/m4-merge-handoff` branch still points to `65d0a3c`. See the [verification record](TEST_RESULTS.md) for the original MVP, upgrade, regressed workflows and screenshot paths.
+
 ## Milestone 4 on 2026-12-23
 
+- GitHub merged [PR 8](https://github.com/samio5/comprehensive-evaluation-system/pull/8) into protected `main` at `2ce2937d8d86d9597a92ff5c5fc49be313fd6ac3`. The full 10-file diff was cleared at `9db306c197d5564f70eb5c400a25d55e79d20767`. **Backend Maven Verify** and **Frontend Lint and Build** passed on that head. The M4 verification passed 125 Maven tests and live MySQL and Chrome acceptance. [M4 CI run](https://github.com/samio5/comprehensive-evaluation-system/actions/runs/51520393642)
 - CR-6A uses `eval_category.max_points` as the administrator's category maximum. The MVP's approved-only aggregation and effective cap matched the instructor's calculation. New publications store the raw approved sum alongside effective points in `score_summary.breakdown_json`. **My Score** displays both for each published bonus category. The administrator can enter a maximum to two decimal places.
 - Deploy M4 over an M3 database with the existing snapshot columns. Older bonus items show **Unavailable** for raw points and retain their effective points and total. Recalculation publishes the current raw and effective values together. A change to the configured maximum takes effect in the next calculation. See the [verification record](TEST_RESULTS.md) for the example and upgrade evidence.
 - Started from synchronized `main` at [`9ba2235`](https://github.com/samio5/comprehensive-evaluation-system/commit/9ba22357a8e2a6e9254731e2b8f3857d34a8a96d). The local M3 handoff branch `docs/m3-merge-handoff` still points to `e82e05b`.
@@ -14,7 +21,7 @@ Start with [project status](PROJECT_STATUS.md), [test results](TEST_RESULTS.md),
 - The independently verified original MVP application and regression revision is [`729e76e8f62ba88df60c98856de69866a21aa3ee`](https://github.com/samio5/comprehensive-evaluation-system/commit/729e76e8f62ba88df60c98856de69866a21aa3ee). It includes the write-scope fix found in review. Java 21 passed 123 H2 tests. Frontend install, lint and build passed. The M3, M2 and M1 REST and four-role Chrome checks passed on fresh MySQL 8.0.46. Both GitHub Actions jobs passed on reviewed head `428e61e`. [Verification record](TEST_RESULTS.md) · [M3 run](https://github.com/samio5/comprehensive-evaluation-system/actions/runs/51506753512)
 - Final confirmation publishes each applicant's scores for the application's period. Decisions, audit entries and result updates share the same transaction. After edits to base scores, deductions or scoring settings, **Rankings → Recalculate** publishes the selected class or the advisor's assigned classes in the selected major. An administrator can publish the whole major. Major ranks require a complete cohort in one score mode and the window query ranks it before advisor rows are filtered. A WEIGHTED period uses one enabled academic base category.
 - For an existing M2 database, apply the [additive snapshot migration](../../sql/migrations/003_score_result_snapshot.sql) once. The disposable API, Vite and MySQL listeners were stopped. The corrected run's logs, screenshots and separate proof storage are under `%LOCALAPPDATA%\Temp\ces-m3-scope-fix`.
-- CR-6A overlaps with the existing category maximum and the approved MVP's effective bonus cap. CR-6B overlaps with M1's event history and application detail. M5 owns immutable history acceptance, including the application deletion cascade and timestamp ties. Both earlier instructor checkpoints were completed. Peer testing remains pending.
+- CR-6A overlaps with the existing category maximum and the approved MVP's effective bonus cap. CR-6B builds on M1's event history and application detail. Both earlier instructor checkpoints were completed. Peer testing remains pending.
 
 ## Milestone 2 on 2026-12-23
 
@@ -49,4 +56,4 @@ Start with [project status](PROJECT_STATUS.md), [test results](TEST_RESULTS.md),
 
 ## Approval boundary
 
-M5 covers CR-6B and requires approval from the coordinating chat. M6 covers reporting exports and statistics. Peer testing follows.
+The coordinating chat authorized M5. M6 covers reporting exports and statistics. Peer testing follows.

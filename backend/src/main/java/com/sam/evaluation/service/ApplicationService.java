@@ -106,13 +106,14 @@ public class ApplicationService {
                         a.getContentType(), a.getCreatedAt()))
                 .toList();
 
-        List<ReviewRecord> records = reviewRecordMapper.selectList(new LambdaQueryWrapper<ReviewRecord>()
-                .eq(ReviewRecord::getApplicationId, id)
-                .orderByAsc(ReviewRecord::getCreatedAt).orderByAsc(ReviewRecord::getId));
-        Map<Long, String> reviewerNames = userNames(records.stream().map(ReviewRecord::getReviewerId).toList());
+        List<ReviewRecord> records = reviewRecordMapper.listChronological(id);
+        Map<Long, String> legacyNames = userNames(records.stream().filter(r -> r.getReviewerName() == null)
+                .map(ReviewRecord::getReviewerId).toList());
         List<ApplicationDetail.ReviewView> reviews = records.stream()
-                .map(r -> new ApplicationDetail.ReviewView(r.getId(), reviewerNames.get(r.getReviewerId()), r.getTier(),
-                        r.getAction(), r.getFromStatus(), r.getToStatus(), r.getComment(), r.getCreatedAt()))
+                .map(r -> new ApplicationDetail.ReviewView(r.getId(), r.getReviewerId(),
+                        r.getReviewerName() == null ? legacyNames.get(r.getReviewerId()) : r.getReviewerName(),
+                        r.getReviewerName() != null, r.getTier(), r.getAction(), r.getFromStatus(),
+                        r.getToStatus(), r.getComment(), r.getCreatedAt()))
                 .toList();
 
         return new ApplicationDetail(application.getId(), student.getId(), student.getRealName(),
@@ -155,8 +156,10 @@ public class ApplicationService {
         if (request.version() == null) {
             throw BusinessException.badRequest("version: must not be null");
         }
+        if (!request.version().equals(application.getVersion())) {
+            throw BusinessException.conflict("This application was changed by someone else; please reload");
+        }
         applyRequest(application, request);
-        application.setVersion(request.version());
         checkNotDuplicate(application);
         saveWithLock(application);
         return detail(user, id);
@@ -175,8 +178,9 @@ public class ApplicationService {
             throw BusinessException.conflict("Only drafts can be deleted");
         }
         List<Attachment> attachments = attachmentsOf(id);
-        attachmentMapper.delete(new LambdaQueryWrapper<Attachment>().eq(Attachment::getApplicationId, id));
-        applicationMapper.deleteById(id);
+        if (applicationMapper.deleteUnsubmittedDraft(id, application.getVersion()) == 0) {
+            throw BusinessException.conflict("Only unchanged drafts without review history can be deleted; please reload");
+        }
         return attachments;
     }
 
@@ -217,12 +221,13 @@ public class ApplicationService {
         ReviewRecord record = new ReviewRecord();
         record.setApplicationId(application.getId());
         record.setReviewerId(actorId);
+        record.setReviewerName(userMapper.selectById(actorId).getRealName());
         record.setTier(tier);
         record.setAction(action);
         record.setFromStatus(from);
         record.setToStatus(target);
         record.setComment(comment);
-        reviewRecordMapper.insert(record);
+        reviewRecordMapper.append(record);
     }
 
     /**

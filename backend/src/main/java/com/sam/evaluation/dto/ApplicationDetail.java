@@ -39,8 +39,9 @@ public record ApplicationDetail(
                                  LocalDateTime createdAt) {
     }
 
-    /** One entry of the review history. */
-    public record ReviewView(Long id, String reviewerName, Integer tier, String action,
+    /** The reviewer name is the current account name when no event-time name was recorded. */
+    public record ReviewView(Long id, Long reviewerId, String reviewerName, boolean reviewerNameRecorded,
+                             Integer tier, String action,
                              ApplicationStatus fromStatus, ApplicationStatus toStatus, String comment,
                              LocalDateTime createdAt) {
     }

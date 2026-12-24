@@ -1,6 +1,5 @@
 package com.sam.evaluation.controller;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.sam.evaluation.entity.Attachment;
 import com.sam.evaluation.entity.ReviewRecord;
 import com.sam.evaluation.mapper.AttachmentMapper;
@@ -165,8 +164,7 @@ class ApplicationControllerTest extends ApiTestSupport {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").value("PENDING_REP"));
 
-        List<ReviewRecord> records = reviewRecordMapper.selectList(
-                new LambdaQueryWrapper<ReviewRecord>().eq(ReviewRecord::getApplicationId, id));
+        List<ReviewRecord> records = reviewRecordMapper.listChronological(id);
         assertThat(records).hasSize(1);
         assertThat(records.get(0).getAction()).isEqualTo("SUBMIT");
         assertThat(records.get(0).getTier()).isZero();
@@ -193,10 +191,59 @@ class ApplicationControllerTest extends ApiTestSupport {
     @Test
     void deleteDraftOnly() throws Exception {
         long id = createDraft("student", "Library volunteer");
+        addFakeAttachment(id);
         deleteAs("student", "/api/applications/" + id).andExpect(status().isOk());
         getAs("student", "/api/applications/" + id).andExpect(status().isNotFound());
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM attachment WHERE application_id = ?", Integer.class, id)).isZero();
 
         deleteAs("student", "/api/applications/1").andExpect(status().isConflict());
+    }
+
+    @Test
+    void refusesToDeleteDraftWithRecordedHistory() throws Exception {
+        long id = createDraft("student", "Library volunteer");
+        addFakeAttachment(id);
+        postAs("student", "/api/applications/" + id + "/submit", Map.of()).andExpect(status().isOk());
+
+        // Even if a legacy application's status was reset, the audit record protects it.
+        jdbcTemplate.update("UPDATE bonus_application SET status = 'DRAFT' WHERE id = ?", id);
+        deleteAs("student", "/api/applications/" + id).andExpect(status().isConflict());
+        getAs("student", "/api/applications/" + id).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.reviews", hasSize(1)))
+                .andExpect(jsonPath("$.data.attachments", hasSize(1)));
+    }
+
+    @Test
+    void ordersByTimestampThenIdAndDistinguishesLegacyNamesFromRecordedNames() throws Exception {
+        jdbcTemplate.update("""
+                INSERT INTO review_record
+                    (id, application_id, reviewer_id, reviewer_name, tier, action,
+                     from_status, to_status, comment, created_at)
+                VALUES (101, 1, 3, 'Zhou Min', 1, 'RETURN',
+                        'PENDING_REP', 'RETURNED', 'Add proof', '2026-01-01 10:00:01'),
+                       (100, 1, 4, NULL, 0, 'SUBMIT',
+                        'DRAFT', 'PENDING_REP', NULL, '2026-01-01 10:00:01'),
+                       (102, 1, 3, NULL, 1, 'RETURN',
+                        'PENDING_REP', 'RETURNED', 'Earlier request', '2026-01-01 10:00:00')
+                """);
+        putAs("admin", "/api/admin/users/3", Map.of(
+                "realName", "Min Zhou", "role", "CLASS_REP", "classId", 1, "status", 1))
+                .andExpect(status().isOk());
+
+        getAs("student", "/api/applications/1").andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.reviews", hasSize(3)))
+                .andExpect(jsonPath("$.data.reviews[0].id").value(102))
+                .andExpect(jsonPath("$.data.reviews[1].id").value(100))
+                .andExpect(jsonPath("$.data.reviews[2].id").value(101))
+                .andExpect(jsonPath("$.data.reviews[0].reviewerId").value(3))
+                .andExpect(jsonPath("$.data.reviews[0].reviewerName").value("Min Zhou"))
+                .andExpect(jsonPath("$.data.reviews[0].reviewerNameRecorded").value(false))
+                .andExpect(jsonPath("$.data.reviews[2].reviewerId").value(3))
+                .andExpect(jsonPath("$.data.reviews[2].reviewerName").value("Zhou Min"))
+                .andExpect(jsonPath("$.data.reviews[2].reviewerNameRecorded").value(true))
+                .andExpect(jsonPath("$.data.reviews[2].comment").value("Add proof"))
+                .andExpect(jsonPath("$.data.reviews[2].createdAt").isNotEmpty());
     }
 
     @Test
@@ -213,7 +260,9 @@ class ApplicationControllerTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.attachments", hasSize(1)))
                 .andExpect(jsonPath("$.data.attachments[0].storedPath").doesNotExist())
                 .andExpect(jsonPath("$.data.reviews", hasSize(1)))
-                .andExpect(jsonPath("$.data.reviews[0].reviewerName").value("Zhang Wei"));
+                .andExpect(jsonPath("$.data.reviews[0].reviewerId").value(4))
+                .andExpect(jsonPath("$.data.reviews[0].reviewerName").value("Zhang Wei"))
+                .andExpect(jsonPath("$.data.reviews[0].reviewerNameRecorded").value(true));
     }
 
     @Test

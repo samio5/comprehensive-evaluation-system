@@ -159,6 +159,7 @@ CREATE TABLE review_record (
     id             BIGINT       NOT NULL AUTO_INCREMENT,
     application_id BIGINT       NOT NULL,
     reviewer_id    BIGINT       NOT NULL COMMENT 'The student for SUBMIT actions',
+    reviewer_name  VARCHAR(32)  NULL COMMENT 'Name at event time, NULL for legacy events',
     tier           TINYINT      NOT NULL COMMENT '0 student, 1 class rep, 2 advisor',
     action         VARCHAR(16)  NOT NULL,
     from_status    VARCHAR(20)  NOT NULL,
@@ -167,12 +168,18 @@ CREATE TABLE review_record (
     created_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     KEY idx_review_app (application_id),
-    CONSTRAINT fk_review_app FOREIGN KEY (application_id)
-        REFERENCES bonus_application (id) ON DELETE CASCADE,
+    CONSTRAINT fk_review_application FOREIGN KEY (application_id)
+        REFERENCES bonus_application (id) ON DELETE RESTRICT,
     CONSTRAINT fk_review_user FOREIGN KEY (reviewer_id) REFERENCES sys_user (id),
     CONSTRAINT ck_review_tier CHECK (tier IN (0, 1, 2)),
     CONSTRAINT ck_review_action CHECK (action IN ('SUBMIT', 'APPROVE', 'REJECT', 'RETURN', 'CONFIRM'))
 ) ENGINE = InnoDB COMMENT = 'Audit trail of every status change';
+
+CREATE TRIGGER review_record_no_update BEFORE UPDATE ON review_record
+FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Review history is append-only';
+
+CREATE TRIGGER review_record_no_delete BEFORE DELETE ON review_record
+FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Review history is append-only';
 
 -- ---------------------------------------------------------------------
 -- Scores
