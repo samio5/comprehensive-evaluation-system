@@ -30,6 +30,11 @@ def snapshot(actor, period, class_id):
     return ranks(actor, period, classId=class_id)
 
 
+def published_score(admin, student, period):
+    score = breakdown(admin, student, period)
+    return {key: value for key, value in score.items() if key not in ("classRank", "majorRank")}
+
+
 def capture(page, name):
     evidence = os.environ.get("CES_TEST_EVIDENCE")
     if evidence:
@@ -43,7 +48,7 @@ def seed_and_scope(playwright, admin, advisor, student, rep):
     finally:
         anonymous.dispose()
     assert breakdown(student) is None
-    recalculate(admin, classId=1)
+    recalculate(admin, majorId=1)
     recalculate(admin, majorId=2)
     assert breakdown(student)["totalScore"] == 85
     assert breakdown(admin, 7)["totalScore"] == 74
@@ -94,7 +99,7 @@ def verify_browser(browser, period):
         choose(page, "Period", OTHER_PERIOD)
         expect(page.get_by_role("row")).to_have_count(5)
         page.get_by_role("button", name="Recalculate", exact=True).click()
-        expect(page.get_by_text("Scores and rankings updated.")).to_be_visible()
+        expect(page.get_by_text("Scores recalculated.")).to_be_visible()
         choose(page, "Scope", "Major")
         expect(page.get_by_role("row")).to_have_count(5)
         expect(page.get_by_role("row").filter(has_text="Zhang Wei").get_by_role("cell").first).to_have_text("3")
@@ -141,12 +146,19 @@ def batch(advisor, apps, status=200, stale_last=False):
 
 
 def review_and_weight(admin, advisor, student, rep, period, settings):
+    outside = [published_score(admin, 8, p) for p in (1, period)]
     set_period(admin, period)
     try:
+        single = pending_application(student, rep, "single")
         first = pending_application(student, rep, "first")
         second = pending_application(student, rep, "second")
     finally:
         set_period(admin, 1)
+    decide(advisor, single, "CONFIRM", finalPoints=0)
+    assert detail(student, single["id"])["status"] == "APPROVED"
+    assert breakdown(student, period=period)["totalScore"] == 85
+    assert [published_score(admin, 8, p) for p in (1, period)] == outside
+
     earlier = pending_application(student, rep, "other period")
     before = [breakdown(student, period=p) for p in (1, period)]
     app_before = [detail(student, app["id"]) for app in (first, second, earlier)]
@@ -157,6 +169,7 @@ def review_and_weight(admin, advisor, student, rep, period, settings):
     assert breakdown(student)["totalScore"] == 91.25
     assert breakdown(student, period=period)["totalScore"] == 95
     assert breakdown(student, period=period)["bonusScore"] == 10
+    assert [published_score(admin, 8, p) for p in (1, period)] == outside
     for app in (first, second, earlier):
         assert detail(student, app["id"])["status"] == "APPROVED"
     same = breakdown(student, period=period)
@@ -174,7 +187,11 @@ def review_and_weight(admin, advisor, student, rep, period, settings):
     assert weighted["totalScore"] == 20.21 and weighted["deductionScore"] == 30
     assert weighted["items"][-1]["contribution"] == -30
     assert breakdown(student)["totalScore"] == 91.25
-    print("REST: two-tier proof workflow, failed/retried and successful multi-period batches, snapshot freshness, caps and weighted totals passed", flush=True)
+    assert published_score(admin, 8, period) == outside[1]
+    ranks(advisor, period, status=409, majorId=1)
+    recalculate(admin, period, majorId=1)
+    assert ranks(advisor, period, majorId=1)
+    print("REST: single and multi-period batch publication preserved unassigned scores. Retry, rollback, caps and weighting passed", flush=True)
 
 
 def calculation_failure_rolls_back(admin, advisor, student, rep, period):
@@ -216,23 +233,34 @@ def main():
             for member, score in ((4, 98), (5, 85), (6, 85), (7, 74)):
                 check(save_score(advisor, 1, period, member, score))
             check(save_score(advisor, 2, period, 8, 90))
+            check(save_score(admin, 2, 1, 8, 11))
             check(admin.put("/api/admin/users/2/classes", data={"classIds": [1]}))
             try:
                 recalculate(advisor, period, classId=1)
+                assert breakdown(admin, 8, period) is None
+                ranks(advisor, period, status=409, majorId=1)
                 assert [row["ranking"] for row in ranks(rep, period, classId=1)] == [1, 2, 2, 4]
+                recalculate(admin, period, classId=2)
+                outside = published_score(admin, 8, period)
+                check(save_score(admin, 2, period, 8, 15))
+                recalculate(advisor, period, classId=1)
+                assert published_score(admin, 8, period) == outside
+                recalculate(advisor, period, majorId=1)
+                assert published_score(admin, 8, period) == outside
                 assert [row["ranking"] for row in ranks(advisor, period, majorId=1)] == [1, 3, 3, 5]
                 assert breakdown(admin, 9, period)["baseScore"] == 0
-                print("REST: real MySQL window ties, advisor rank gaps and missing base passed", flush=True)
+                print("REST: advisor class and major recalculation preserved unassigned scores and real MySQL rank gaps", flush=True)
                 browser = playwright.chromium.launch(channel="chrome", headless=True)
                 try:
                     print(f"Chrome {browser.version}", flush=True)
                     verify_browser(browser, period)
                 finally:
                     browser.close()
+                review_and_weight(admin, advisor, student, rep, period, settings)
+                calculation_failure_rolls_back(admin, advisor, student, rep, period)
             finally:
+                check(save_score(admin, 2, 1, 8, 84))
                 check(admin.put("/api/admin/users/2/classes", data={"classIds": [1, 2]}))
-            review_and_weight(admin, advisor, student, rep, period, settings)
-            calculation_failure_rolls_back(admin, advisor, student, rep, period)
         finally:
             for actor in (admin, advisor, student, rep):
                 actor.dispose()

@@ -19,11 +19,13 @@ public interface ScoreSummaryMapper extends BaseMapper<ScoreSummary> {
     List<ScoreResultView.ClassOption> selectClassOptions(@Param("classIds") List<Long> classIds);
 
     List<CalculationItem> selectCalculationItems(@Param("periodId") Long periodId,
-                                                  @Param("majorIds") Collection<Long> majorIds);
+            @Param("classIds") Collection<Long> classIds, @Param("studentIds") Collection<Long> studentIds);
 
     void upsert(ScoreSummary summary);
 
-    List<RankChange> selectRankChanges(Long periodId);
+    List<RankChange> selectRankChanges(@Param("periodId") Long periodId, @Param("classIds") Collection<Long> classIds);
+
+    boolean hasCompleteMajorPublication(@Param("periodId") Long periodId, @Param("majorId") Long majorId);
 
     List<ScoreResultView.RankingRow> selectRankings(@Param("periodId") Long periodId,
             @Param("classIds") List<Long> classIds, @Param("majorId") Long majorId);

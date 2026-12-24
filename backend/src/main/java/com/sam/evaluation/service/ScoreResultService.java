@@ -58,9 +58,12 @@ public class ScoreResultService {
 
     @Transactional(readOnly = true)
     public List<ScoreResultView.RankingRow> rankings(LoginUser actor, Long periodId, Long classId, Long majorId) {
-        Selection selection = checkSelection(actor, classId, majorId);
+        List<Long> classIds = selectedClassIds(actor, classId, majorId);
         periods.getOrThrow(periodId);
-        return summaries.selectRankings(periodId, selection.classIds(), majorId);
+        if (majorId != null && !summaries.hasCompleteMajorPublication(periodId, majorId)) {
+            throw BusinessException.conflict("Major rankings need published results for every class in the same score mode");
+        }
+        return summaries.selectRankings(periodId, classIds, majorId);
     }
 
     @Transactional(readOnly = true)
@@ -82,9 +85,11 @@ public class ScoreResultService {
             return null;
         }
         Clazz clazz = classes.getOrThrow(student.getClassId());
+        Integer majorRank = isStaff(actor) && summaries.hasCompleteMajorPublication(periodId, clazz.getMajorId())
+                ? summary.getMajorRank() : null;
         return new ScoreResultView.Breakdown(studentId, student.getRealName(), clazz.getName(), periodId,
                 summary.getScoreMode(), summary.getBaseScore(), summary.getBonusScore(), summary.getDeductionScore(),
-                summary.getTotalScore(), summary.getClassRank(), isStaff(actor) ? summary.getMajorRank() : null,
+                summary.getTotalScore(), summary.getClassRank(), majorRank,
                 summary.getCalculatedAt(), readItems(summary));
     }
 
@@ -93,34 +98,35 @@ public class ScoreResultService {
         if (!isStaff(actor)) {
             throw BusinessException.forbidden("Only advisors and administrators can recalculate results");
         }
-        Selection selection = checkSelection(actor, request.classId(), request.majorId());
+        List<Long> classIds = selectedClassIds(actor, request.classId(), request.majorId());
         try {
             EvalPeriod period = calculation.lockPeriod(request.periodId());
-            // A class and its major share the same publication so all peers use the same inputs.
-            calculation.refresh(period, List.of(selection.majorId()));
+            calculation.refreshClasses(period, classIds);
         } catch (ConcurrencyFailureException e) {
             throw BusinessException.conflict("Scores are being updated. Please retry.");
         }
     }
 
-    private Selection checkSelection(LoginUser actor, Long classId, Long majorId) {
+    private List<Long> selectedClassIds(LoginUser actor, Long classId, Long majorId) {
         if ((classId == null) == (majorId == null)) {
             throw BusinessException.badRequest("Select exactly one class or major");
         }
         if (classId != null) {
             scope.checkClassAccess(actor, classId);
-            return new Selection(classes.getOrThrow(classId).getMajorId(), List.of(classId));
+            classes.getOrThrow(classId);
+            return List.of(classId);
         }
         if (!isStaff(actor)) {
             throw BusinessException.forbidden("Only staff can access major rankings");
         }
-        List<Long> classIds = visibleClassIds(actor);
-        boolean available = (classIds == null || !classIds.isEmpty()) && summaries.selectClassOptions(classIds)
-                .stream().anyMatch(clazz -> Objects.equals(clazz.majorId(), majorId));
-        if (!available) {
+        List<Long> visibleIds = visibleClassIds(actor);
+        List<Long> inMajor = visibleIds != null && visibleIds.isEmpty() ? List.of()
+                : summaries.selectClassOptions(visibleIds).stream()
+                        .filter(clazz -> Objects.equals(clazz.majorId(), majorId)).map(ClassOption::id).toList();
+        if (inMajor.isEmpty()) {
             throw BusinessException.forbidden("You do not have access to this major");
         }
-        return new Selection(majorId, classIds);
+        return inMajor;
     }
 
     private List<Long> visibleClassIds(LoginUser actor) {
@@ -142,6 +148,4 @@ public class ScoreResultService {
             throw new IllegalStateException("Could not read the calculated score breakdown", e);
         }
     }
-
-    private record Selection(Long majorId, List<Long> classIds) {}
 }

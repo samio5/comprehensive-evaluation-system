@@ -18,8 +18,12 @@
             SELECT u.id, u.class_id, c.major_id
             FROM sys_user u
             JOIN clazz c ON c.id = u.class_id
-            WHERE u.role IN ('STUDENT', 'CLASS_REP') AND c.major_id IN
-            <foreach collection="majorIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+            WHERE u.role IN ('STUDENT', 'CLASS_REP') AND u.class_id IN
+            <foreach collection="classIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+            <if test="studentIds != null">
+                AND u.id IN
+                <foreach collection="studentIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+            </if>
         ),
         items AS (
             SELECT r.id AS student_id, c.id AS category_id, 'Academic score' AS name, 'BASE' AS type,
@@ -78,8 +82,19 @@
     <select id="selectRankChanges" resultType="com.sam.evaluation.mapper.ScoreSummaryMapper$RankChange">
         SELECT id, new_class_rank AS class_rank, new_major_rank AS major_rank
         FROM (<include refid="ranked"/>) ranked
-        WHERE new_class_rank != class_rank OR new_major_rank != major_rank
+        WHERE (new_class_rank != class_rank OR new_major_rank != major_rank)
+          AND class_id IN
+        <foreach collection="classIds" item="id" open="(" separator="," close=")">#{id}</foreach>
         ORDER BY id
+    </select>
+
+    <select id="hasCompleteMajorPublication" resultType="boolean">
+        SELECT COUNT(s.id) = COUNT(*) AND COUNT(DISTINCT s.score_mode) &lt;= 1
+        FROM sys_user u
+        JOIN clazz c ON c.id = u.class_id
+        LEFT JOIN score_summary s ON s.student_id = u.id AND s.class_id = c.id AND s.major_id = c.major_id
+            AND s.period_id = #{periodId} AND s.score_mode IS NOT NULL
+        WHERE u.role IN ('STUDENT', 'CLASS_REP') AND c.major_id = #{majorId}
     </select>
 
     <select id="selectRankings" resultType="com.sam.evaluation.dto.ScoreResultView$RankingRow">

@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -31,7 +32,7 @@ class ScoreResultControllerTest extends ApiTestSupport {
         jdbc.update("UPDATE bonus_application SET final_points = 99 WHERE id = 1");
         getAs("student", MINE + 1).andExpect(status().isOk()).andExpect(jsonPath("$.data").doesNotExist());
 
-        calculate("admin", 1);
+        publishMajor("admin", 1);
         getAs("student", MINE + 1).andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.baseScore").value(82))
                 .andExpect(jsonPath("$.data.bonusScore").value(3))
@@ -41,7 +42,7 @@ class ScoreResultControllerTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.data.totalScore").value(74))
                 .andExpect(jsonPath("$.data.items[1].points").value(5));
 
-        calculate("admin", 1);
+        publishMajor("admin", 1);
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM score_summary", Integer.class)).isEqualTo(5);
     }
 
@@ -91,6 +92,7 @@ class ScoreResultControllerTest extends ApiTestSupport {
         fixtureRoster();
         approvedBonus(1, "3.00");
         addDeduction(7, 1, "5.00");
+        publishMajor("admin", 1);
         jdbc.update("DELETE FROM advisor_class WHERE advisor_id = 2 AND class_id = 2");
         calculate("advisor", 1);
 
@@ -116,22 +118,104 @@ class ScoreResultControllerTest extends ApiTestSupport {
     }
 
     @Test
+    void onDemandPublishesOnlyTheSelectedClassOrAssignedClassesInTheMajor() throws Exception {
+        fixtureRoster();
+        publishMajor("admin", 1);
+        Map<String, Object> otherClass = storedSummary(5, 1);
+        jdbc.update("UPDATE base_score SET academic_score = 10 WHERE student_id = 5");
+        jdbc.update("UPDATE base_score SET academic_score = 95 WHERE student_id = 4");
+
+        calculate("advisor", 1);
+        assertThat(storedSummary(5, 1)).isEqualTo(otherClass);
+        getAs("admin", API + "/students/5?periodId=1").andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.totalScore").value(90))
+                .andExpect(jsonPath("$.data.majorRank").value(3));
+        getAs("student", MINE + 1).andExpect(status().isOk()).andExpect(jsonPath("$.data.totalScore").value(95));
+
+        jdbc.update("DELETE FROM advisor_class WHERE advisor_id = 2 AND class_id = 2");
+        jdbc.update("UPDATE base_score SET academic_score = 96 WHERE student_id = 4");
+        publishMajor("advisor", 1);
+        assertThat(storedSummary(5, 1)).isEqualTo(otherClass);
+        getAs("student", MINE + 1).andExpect(status().isOk()).andExpect(jsonPath("$.data.totalScore").value(96));
+    }
+
+    @Test
+    void waitsForAllClassesToPublishComparableScoresBeforeShowingMajorRanks() throws Exception {
+        fixtureRoster();
+        jdbc.update("DELETE FROM advisor_class WHERE advisor_id = 2 AND class_id = 2");
+        calculate("advisor", 1);
+        getAs("admin", API + "/students/5?periodId=1").andExpect(status().isOk())
+                .andExpect(jsonPath("$.data").doesNotExist());
+        getAs("advisor", STUDENT + 1).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.majorRank").doesNotExist());
+        getAs("advisor", RANKINGS + "&majorId=1").andExpect(status().isConflict());
+        getAs("advisor", RANKINGS + "&classId=1").andExpect(status().isOk());
+
+        publishMajor("admin", 1);
+        getAs("advisor", RANKINGS + "&majorId=1").andExpect(status().isOk());
+        jdbc.update("UPDATE eval_period SET score_mode = 'WEIGHTED' WHERE id = 1");
+        publishMajor("advisor", 1);
+        getAs("advisor", RANKINGS + "&majorId=1").andExpect(status().isConflict());
+        publishMajor("admin", 1);
+        getAs("advisor", RANKINGS + "&majorId=1").andExpect(status().isOk());
+    }
+
+    @Test
     void finalConfirmationPublishesTheApplicationsOwnPeriodAndUpdatesPeerRanks() throws Exception {
         fixtureRoster();
         period(2, "SUM");
         jdbc.update("UPDATE bonus_application SET period_id = 2, status = 'PENDING_ADVISOR' WHERE id = 1");
         jdbc.update("INSERT INTO base_score (student_id, period_id, academic_score, entered_by) VALUES (3, 2, 1, 2)");
         calculate("advisor", 1);
-        calculate("advisor", 2);
+        publishMajor("admin", 2);
+        jdbc.update("DELETE FROM advisor_class WHERE advisor_id = 2 AND class_id = 2");
+        Map<String, Object> otherClass = storedSummary(5, 2);
+        jdbc.update("""
+                INSERT INTO base_score (student_id, period_id, academic_score, entered_by) VALUES (5, 2, 95, 2)
+                """);
+        jdbc.update("UPDATE base_score SET academic_score = 99 WHERE student_id = 3 AND period_id = 2");
         postAs("advisor", "/api/review/1/decision", Map.of("action", "CONFIRM", "version", 0, "finalPoints", 2.35))
                 .andExpect(status().isOk());
+        assertThat(storedSummary(5, 2)).isEqualTo(otherClass);
         getAs("student", MINE + 2).andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.totalScore").value(2.35)).andExpect(jsonPath("$.data.classRank").value(1));
-        getAs("rep", MINE + 2).andExpect(status().isOk()).andExpect(jsonPath("$.data.classRank").value(2));
+        getAs("rep", MINE + 2).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.totalScore").value(1)).andExpect(jsonPath("$.data.classRank").value(2));
         getAs("student", MINE + 1).andExpect(status().isOk()).andExpect(jsonPath("$.data.totalScore").value(82));
         assertThat(jdbc.queryForObject(
                 "SELECT class_rank FROM score_summary WHERE student_id = 3 AND period_id = 2", Integer.class))
                 .isEqualTo(2);
+    }
+
+    @Test
+    void batchConfirmationPublishesOnlyTheApplicantsInEachPeriod() throws Exception {
+        fixtureRoster();
+        period(2, "SUM");
+        jdbc.update("UPDATE bonus_application SET status = 'PENDING_ADVISOR' WHERE id = 1");
+        jdbc.update("""
+                INSERT INTO bonus_application (id, student_id, period_id, category_id, rule_id, title,
+                    claimed_points, status, version)
+                VALUES (2, 7, 2, 2, 1, 'Earlier period review', 3, 'PENDING_ADVISOR', 0)
+                """);
+        publishMajor("admin", 1);
+        publishMajor("admin", 2);
+        jdbc.update("DELETE FROM advisor_class WHERE advisor_id = 2 AND class_id = 2");
+        Map<String, Object> outsideFirst = storedSummary(5, 1);
+        Map<String, Object> outsideSecond = storedSummary(5, 2);
+        jdbc.update("UPDATE base_score SET academic_score = 20 WHERE student_id = 5 AND period_id = 1");
+        jdbc.update("INSERT INTO base_score (student_id, period_id, academic_score, entered_by) VALUES (5, 2, 65, 2)");
+        jdbc.update("UPDATE base_score SET academic_score = 99 WHERE student_id = 7 AND period_id = 1");
+
+        postAs("advisor", "/api/review/batch-confirm", Map.of("items", List.of(
+                Map.of("applicationId", 1, "version", 0), Map.of("applicationId", 2, "version", 0))))
+                .andExpect(status().isOk());
+        assertThat(storedSummary(5, 1)).isEqualTo(outsideFirst);
+        assertThat(storedSummary(5, 2)).isEqualTo(outsideSecond);
+        getAs("student", MINE + 1).andExpect(status().isOk()).andExpect(jsonPath("$.data.totalScore").value(85));
+        getAs("admin", API + "/students/7?periodId=2").andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.totalScore").value(3));
+        getAs("admin", API + "/students/7?periodId=1").andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.totalScore").value(79));
     }
 
     private void fixtureRoster() {
@@ -173,5 +257,13 @@ class ScoreResultControllerTest extends ApiTestSupport {
 
     private void calculate(String actor, int periodId) throws Exception {
         postAs(actor, REBUILD, Map.of("periodId", periodId, "classId", 1)).andExpect(status().isOk());
+    }
+
+    private void publishMajor(String actor, int periodId) throws Exception {
+        postAs(actor, REBUILD, Map.of("periodId", periodId, "majorId", 1)).andExpect(status().isOk());
+    }
+
+    private Map<String, Object> storedSummary(int studentId, int periodId) {
+        return jdbc.queryForMap("SELECT * FROM score_summary WHERE student_id = ? AND period_id = ?", studentId, periodId);
     }
 }

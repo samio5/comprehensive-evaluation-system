@@ -81,7 +81,7 @@ public class ReviewService {
             }
             Long classId = applyDecision(user, application, request);
             if (period != null) {
-                calculation.refresh(period, List.of(clazzMapper.selectById(classId).getMajorId()));
+                calculation.refreshStudents(period, Map.of(application.getStudentId(), classId));
             }
         } catch (ConcurrencyFailureException e) {
             throw BusinessException.conflict("This application was changed by someone else; please reload");
@@ -106,7 +106,7 @@ public class ReviewService {
         } catch (ConcurrencyFailureException e) {
             throw BusinessException.conflict("Scores are being updated. Please retry the batch.");
         }
-        Map<Long, Set<Long>> affectedMajors = new LinkedHashMap<>();
+        Map<Long, Map<Long, Long>> affectedStudentsByPeriod = new LinkedHashMap<>();
         Set<Long> seen = new HashSet<>();
         for (int index : indexes) {
             ReviewBatchRequest.Item item = items.get(index);
@@ -118,8 +118,8 @@ public class ReviewService {
                 BonusApplication application = applicationService.getOrThrow(item.applicationId());
                 Long classId = applyDecision(user, application,
                         new ReviewDecisionRequest(Action.CONFIRM, item.version(), null, item.finalPoints()));
-                affectedMajors.computeIfAbsent(application.getPeriodId(), ignored -> new HashSet<>())
-                        .add(clazzMapper.selectById(classId).getMajorId());
+                affectedStudentsByPeriod.computeIfAbsent(application.getPeriodId(), ignored -> new LinkedHashMap<>())
+                        .put(application.getStudentId(), classId);
             } catch (BusinessException e) {
                 if (e.getCode() == 403 || e.getCode() == 404) {
                     throw BusinessException.forbidden(prefix + "Application is not available for your review");
@@ -129,11 +129,7 @@ public class ReviewService {
                 throw BusinessException.conflict(prefix + "The application changed; please reload");
             }
         }
-        periods.forEach((id, period) -> {
-            if (affectedMajors.containsKey(id)) {
-                calculation.refresh(period, affectedMajors.get(id));
-            }
-        });
+        affectedStudentsByPeriod.forEach((id, students) -> calculation.refreshStudents(periods.get(id), students));
     }
 
     private Long applyDecision(LoginUser user, BonusApplication application, ReviewDecisionRequest request) {

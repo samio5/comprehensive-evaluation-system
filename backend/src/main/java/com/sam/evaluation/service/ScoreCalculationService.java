@@ -20,6 +20,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -43,17 +45,27 @@ public class ScoreCalculationService {
         return period;
     }
 
-    // The caller owns the period lock and the transaction that publishes the affected majors.
-    void refresh(EvalPeriod period, Collection<Long> majorIds) {
+    void refreshClasses(EvalPeriod period, Collection<Long> classIds) {
+        refresh(period, classIds, null);
+    }
+
+    void refreshStudents(EvalPeriod period, Map<Long, Long> studentClasses) {
+        refresh(period, Set.copyOf(studentClasses.values()), studentClasses.keySet());
+    }
+
+    // The caller holds the period lock and supplies the authorized classes.
+    private void refresh(EvalPeriod period, Collection<Long> classIds, Collection<Long> studentIds) {
         LocalDateTime calculatedAt = LocalDateTime.now().withNano(0);
-        var roster = summaries.selectCalculationItems(period.getId(), majorIds).stream()
+        var roster = summaries.selectCalculationItems(period.getId(), classIds, studentIds).stream()
                 .collect(Collectors.groupingBy(CalculationItem::studentId, LinkedHashMap::new, Collectors.toList()));
         for (List<CalculationItem> inputs : roster.values()) {
             ScoreSummary summary = calculate(period, inputs);
             summary.setCalculatedAt(calculatedAt);
             summaries.upsert(summary);
         }
-        for (var change : summaries.selectRankChanges(period.getId())) {
+        // Ranking reads use the live window over all published peers. Only refresh stored ranks
+        // for the authorized classes, including classmates affected by a student's new total.
+        for (var change : summaries.selectRankChanges(period.getId(), classIds)) {
             ScoreSummary ranks = new ScoreSummary();
             ranks.setId(change.id());
             ranks.setClassRank(change.classRank());

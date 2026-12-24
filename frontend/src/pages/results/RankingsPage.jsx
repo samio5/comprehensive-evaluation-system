@@ -39,7 +39,7 @@ export default function RankingsPage() {
   async function recalculate() {
     setCalculating(true)
     try {
-      if (await runAction(() => api.post('/score-results/recalculate', params), 'Scores and rankings updated.')) {
+      if (await runAction(() => api.post('/score-results/recalculate', params), 'Scores recalculated.')) {
         rankings.reload()
       }
     } finally {
@@ -78,7 +78,7 @@ export default function RankingsPage() {
       {staff && ready && (
         <p className="text-sm text-muted-foreground">
           Recalculate after changes to base scores, deductions or scoring settings.
-          {byMajor && user.role === 'ADVISOR' && ' Major ranks include the full major, so visible ranks can skip numbers.'}
+          {byMajor && user.role === 'ADVISOR' && ' Recalculation updates your assigned classes. Ranks include the full major, so visible ranks can skip numbers.'}
         </p>
       )}
       {ready && (
