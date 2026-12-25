@@ -1,5 +1,22 @@
 # Verification guide and results
 
+## Milestone 8 QA closure
+
+The [P-02 investigation](M8_SCORE_RECALCULATION.md) records the original December 24 demo and the disposable replay on application revision `115e38290c13940858036ffadeabf0e1cff974a0`.
+
+| Evidence | Result |
+| --- | --- |
+| M7 Codex preflight | All four tasks passed on an independent seed before Sam's guided rehearsal. The course cases, peer pack and full M7 preflight record are on local `feature/course-testing` at `9a1ab1d`. |
+| Sam's guided rehearsal | P-01 screenshots corroborated the 3.25 award. The five-event timeline was unconfirmed for this run. The P-02 cap saved at 3.10 and the prior total stayed at 88.25. In P-03 both workbooks matched Rankings at rank 1 and total 88.25. Statistics showed one published result, six submitted and three closed. Sam confirmed both P-04 access denials. |
+| M8 Codex replay | On fresh MySQL 8 and Chrome, P-01 passed with five attributed review events. The P-02 recalculation returned HTTP 200 and published four results. Raw sports points remained 3.25, effective points were 3.10 and the total was 88.10. P-03 Rankings and both workbooks agreed at rank 2 and total 88.10. Statistics showed four published, six submitted and three closed. Both P-04 denials passed. The Maven wrapper passed 133 tests, and frontend lockfile install, lint and build passed with the existing Vite chunk warning. |
+| Classmate session | Sam reported completing peer testing. The graded record still needs the classmate designation, session date, task outcomes attributable to that tester, and any actual reproducible findings and their screenshot or Git issue references. |
+
+The original cap change was recorded in MySQL. No subsequent score-summary writes appeared in the available binary log at inspection. The original HTTP request and response are unavailable. The fresh replay succeeded, so M8 records the discrepancy and retest without a product patch. The reviewed materials established no other reproducible M7 defect.
+
+### M8 AI Usage Log entry
+
+Codex reviewed the guided rehearsal and inspected the original API state and MySQL change history using read-only checks. It adapted the browser harness to capture recalculation feedback, the published score, ranking and workbook values on a fresh seed. During replay setup, the alternate origin was rejected by CORS. Correcting the temporary test proxy let the replay run. Codex recorded that the original cause was undetermined, separated the maintainer results from Sam's peer-session report and prepared the QA documentation for GitHub.
+
 ## Milestone 6 on 2026-12-23 and 2026-12-24
 
 - **Score distribution.** The denominator is the number of current students and class representatives with a published score snapshot in the selected period and scope. It includes disabled login accounts in the current roster. Buckets are below 0, 0 to below 60, 60 to below 70, 70 to below 80, 80 to below 90, 90 to below 100 and 100 or higher. The chart shows students per bucket.

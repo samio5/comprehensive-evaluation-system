@@ -2,7 +2,15 @@
 
 Start with [project status](PROJECT_STATUS.md), [test results](TEST_RESULTS.md), [decisions](DECISIONS.md) and the relevant row of the [master plan](MASTER_PLAN.md). Use [change requests](CHANGE_REQUESTS.md) for acceptance criteria.
 
+## Milestone 8 QA closure
+
+- The [P-02 investigation](M8_SCORE_RECALCULATION.md) documents the original publication discrepancy and a successful Chrome and MySQL replay at the M6 revision. The replay published four results and showed 3.25 raw sports points, 3.10 effective points and a total of 88.10. P-01, P-03 and P-04 also passed on the replay. The original recalculation request and response are unavailable, so the cause remains undetermined. M8 is documentation only.
+- M7's test-case table, peer pack and maintainer preflight remain on the local `feature/course-testing` branch at `9a1ab1d`. Sam reported completing peer testing. The available task-level evidence covers Sam's guided rehearsal. The graded classmate record still needs a tester designation, session date, per-task observations and any actual reproducible issue records with screenshots. See the [M8 verification record](TEST_RESULTS.md#milestone-8-qa-closure).
+- The original demo session and private evidence were preserved. The separate M8 replay services were stopped after testing.
+
 ## Milestone 6 on 2026-12-23 and 2026-12-24
+
+- GitHub merged PR 10 into protected `main` at `115e38290c13940858036ffadeabf0e1cff974a0`. The final review cleared 24 files at `231059afca589bfdc884ee2687248ae8ffeb6530`, both required jobs passed and the merge tree matched. [PR 10](https://github.com/samio5/comprehensive-evaluation-system/pull/10) · [M6 CI run](https://github.com/samio5/comprehensive-evaluation-system/actions/runs/51574368796)
 
 - Started `feature/reports-statistics` from the verified M5 merge at `cb9dcb5`. The local `docs/m5-merge-handoff` branch remains at `1fc5f3d`.
 - Advisors and administrators can download the current class or major ranking from **Rankings** or **Export**, and download an individual workbook from the student's score breakdown. For incomplete major publication, class ranking sheets remain available and the individual report marks the major rank unavailable. The individual workbook retains the published item values including raw points where available.
@@ -64,4 +72,4 @@ Start with [project status](PROJECT_STATUS.md), [test results](TEST_RESULTS.md),
 
 ## Approval boundary
 
-The coordinating chat authorized M6 through verification and merge. M7 owns the course test-case table and genuine peer testing.
+The coordinating chat authorized M8 QA closure and publication. M7 owns the course test-case table and classmate record.
