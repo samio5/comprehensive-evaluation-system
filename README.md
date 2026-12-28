@@ -47,10 +47,16 @@ mysql -u root -p < sql/schema.sql   # creates database student_eval and all tabl
 mysql -u root -p < sql/seed.sql     # organization, rules, test accounts and demo records
 ```
 
-Running `schema.sql` again drops and recreates the database.
-To upgrade an existing M2 database with its data intact, apply [the M3 migration](sql/migrations/003_score_result_snapshot.sql) once.
-For a database already on M3 or M4, stop the API and apply [the M5 migration](sql/migrations/005_review_audit_trail.sql)
-once before starting the M5 API. The migration account needs permission to alter the table and create triggers.
+Running `schema.sql` again drops and recreates the database. To upgrade an existing database, stop
+the API and back up `student_eval` before applying outstanding migrations in order. Apply
+[the M3 migration](sql/migrations/003_score_result_snapshot.sql) once if the database is on M2,
+then [the M5 migration](sql/migrations/005_review_audit_trail.sql) once if it is on M3 or M4.
+The migration account needs permission to alter tables and create triggers.
+
+If the backend log shows `Unknown column 'reviewer_name' in 'field list'`, check whether the
+M5 migration is outstanding. After the upgrade, check **My Applications** for an existing draft
+before retrying a failed new application. Open that draft and reattach any proof that was only
+selected in the browser.
 
 Review events are append-only. MySQL rejects event updates and deletes, as well as deletion of an
 application or account referenced by an event. Keep foreign key checks enabled and use a runtime
