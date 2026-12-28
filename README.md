@@ -1,131 +1,156 @@
+<p align="center">
+  <img src="docs/assets/readme/banner.svg" alt="Comprehensive Evaluation System · Software Project Training, Topic 6" width="100%">
+</p>
+
 # Student Comprehensive Evaluation & Conduct Credit Management System
 
-Course: Software Project Training — Topic 6 (Advanced)
-Author: Sam
+Students submit proof for conduct-credit claims, class representatives and advisors review them, and the system publishes scores, rankings, and Excel reports.
 
-A web system for university comprehensive evaluation: students apply for conduct-credit bonus points
-with supporting files, class representatives and advisors review them in two tiers, and the system
-calculates each student's total score and class/major ranking, with Excel export.
+**Software Project Training · Topic 6 (Advanced) · Sam**
 
-## Tech stack
+[Quick start](#quick-start) · [Screenshots](#screenshots) · [How it works](#how-it-works) · [Verification](#verification) · [Project docs](#project-docs)
 
-| Layer | Technology |
-|---|---|
-| Backend | Java 21, Spring Boot 3, Spring Security + JWT, MyBatis-Plus |
-| Database | MySQL 8 |
-| Frontend | React 19, Vite, JavaScript, Tailwind CSS 4, shadcn/ui, ECharts |
+**Java 21** · **Spring Boot 3** · **MySQL 8** · **React 19** · **Vite** · **ECharts**
 
-## Roles
+## Screenshots
 
-Student · Class Representative · Advisor / Instructor · Administrator
+[![Advisor statistics with score distribution, applications by category, and review progress](docs/assets/readme/statistics.png)](docs/assets/readme/statistics.png)
 
-## Project status
+*Advisor statistics for a selected evaluation period, using seeded demo data.*
 
-Design complete. Working so far: login with JWT for all four roles; admin pages for majors, classes,
-users and advisor-class assignments, categories and rules, and evaluation periods; students can
-create bonus applications with proof files (PDF, JPG, PNG), save drafts, submit them and follow
-their status and review history. See
-[design spec](docs/superpowers/specs/2026-12-15-student-evaluation-system-design.md),
-[requirements](docs/requirements/01-requirements-analysis.md),
-[ER diagram](docs/design/01-er-diagram.md), [flowcharts](docs/design/02-flowcharts.md),
-[wireframes](docs/design/03-wireframes.md) and [roadmap](docs/superpowers/plans/2026-12-15-roadmap.md).
+| Student score breakdown | Excel ranking export |
+| --- | --- |
+| [![My Score showing raw and effective bonus points](docs/assets/readme/score-breakdown.png)](docs/assets/readme/score-breakdown.png) | [![Advisor export page with tied ranks and gaps](docs/assets/readme/rankings-export.png)](docs/assets/readme/rankings-export.png) |
+| Students see what they earned and what counts after the category cap. | Staff download published rankings, including ties and gaps caused by class visibility. |
 
-## Setup
+<details>
+<summary><strong>See the student review history</strong></summary>
 
-### Requirements
+The timeline records submissions, returns, resubmissions, and decisions with actor, timestamp, status, and comments.
 
-- JDK 21
-- MySQL 8.0.16 or newer
-- Node.js 22 or newer (frontend)
+[![Student application with a timeline of both review tiers](docs/assets/readme/review-history.png)](docs/assets/readme/review-history.png)
 
-Maven does not need to be installed: the backend includes the Maven wrapper (`mvnw`, `mvnw.cmd`).
+</details>
 
-### 1. Create the database
+## How it works
 
-```bash
-mysql -u root -p < sql/schema.sql   # creates database student_eval and all tables
-mysql -u root -p < sql/seed.sql     # organization, rules, test accounts and demo records
+```mermaid
+flowchart LR
+    A["Student submits proof"] --> B["Class representative reviews"]
+    B -->|Approves| C["Advisor reviews"]
+    C -->|Confirms| D["Score is published"]
+    B -->|Returns| E["Student revises"]
+    C -->|Returns| E
+    E -->|Resubmits| B
 ```
 
-Running `schema.sql` again drops and recreates the database. To upgrade an existing database, stop
-the API and back up `student_eval` before applying outstanding migrations in order. Apply
-[the M3 migration](sql/migrations/003_score_result_snapshot.sql) once if the database is on M2,
-then [the M5 migration](sql/migrations/005_review_audit_trail.sql) once if it is on M3 or M4.
-The migration account needs permission to alter tables and create triggers.
+| Role | What they do |
+| --- | --- |
+| Student | Submit applications with PDF, JPG, or PNG proof, follow review history, and view personal scores and class rankings. |
+| Class representative | Review claims from their own class, with another representative required for their own claims. |
+| Advisor | Review assigned classes, confirm claims individually or in a batch, enter or import base scores, record deductions, and view reports and statistics. |
+| Administrator | Manage users, classes, advisor assignments, scoring categories and rules, and periods. View results and reporting across classes. |
 
-If the backend log shows `Unknown column 'reviewer_name' in 'field list'`, check whether the
-M5 migration is outstanding. After the upgrade, check **My Applications** for an existing draft
-before retrying a failed new application. Open that draft and reattach any proof that was only
-selected in the browser.
+The backend uses Spring Security and JWT for authentication and enforces class and ownership scope on API requests. MyBatis-Plus and MySQL handle persistence and ranking queries. The frontend uses React, Tailwind CSS 4, and shadcn/ui, with ECharts for statistics and EasyExcel for workbooks.
 
-Review events are append-only. MySQL rejects event updates and deletes, as well as deletion of an
-application or account referenced by an event. Keep foreign key checks enabled and use a runtime
-account without schema or trigger administration permissions. Direct SQL inserts remain a trusted
-database operation. Older events keep their actor IDs and display the current account name when no
-event-time name was recorded.
+## Quick start
+
+Install **JDK 21**, **MySQL 8.0.16+**, and **Node.js 22+**. The repository includes the Maven wrapper.
+
+### 1. Set up the database
+
+> [!WARNING]
+> `sql/schema.sql` drops and recreates `student_eval`. Run it only on a fresh or disposable database instance. For an existing installation, follow the upgrade instructions below.
+
+Start MySQL and open its client **from the repository root**. These commands work from a VS Code PowerShell terminal or a shell on macOS or Linux.
+
+```text
+mysql -u root -p
+```
+
+Run the following **at the MySQL prompt** to create the schema and load demo data.
+
+```sql
+SOURCE sql/schema.sql
+SOURCE sql/seed.sql
+EXIT
+```
 
 ### 2. Start the backend
 
-```bash
+Open a terminal at the repository root. Set `DB_USERNAME` and `DB_PASSWORD` to your local MySQL credentials. On Windows PowerShell:
+
+```powershell
 cd backend
-./mvnw spring-boot:run          # Windows: mvnw.cmd spring-boot:run
+$env:DB_USERNAME = "root"
+$mysqlPassword = Read-Host "MySQL password" -AsSecureString
+$env:DB_PASSWORD = [System.Net.NetworkCredential]::new('', $mysqlPassword).Password
+.\mvnw.cmd spring-boot:run
 ```
 
-The API runs on <http://localhost:8080>. Database settings default to
-`jdbc:mysql://localhost:3306/student_eval`, user `root`, password `root`. Change them with
-environment variables:
+On macOS or Linux, provide the same environment variables and run `./mvnw spring-boot:run` from `backend/`. Leave the API running on port **8080**.
 
-| Variable | Default |
-|---|---|
-| `DB_URL` | `jdbc:mysql://localhost:3306/student_eval?...` |
+<details>
+<summary><strong>Backend settings and database upgrades</strong></summary>
+
+| Variable | Local default or purpose |
+| --- | --- |
+| `DB_URL` | MySQL at `localhost:3306/student_eval`. Set a JDBC URL to use another instance. |
 | `DB_USERNAME` | `root` |
-| `DB_PASSWORD` | `root` |
-| `JWT_SECRET` | development value; at least 32 characters |
-| `UPLOAD_DIR` | `uploads` (folder for proof files, created on first upload) |
+| `DB_PASSWORD` | `root`. Override with your local password. |
+| `JWT_SECRET` | Development default. Use a separate secret of at least 32 characters outside local development. |
+| `UPLOAD_DIR` | `uploads`, relative to the backend working directory. |
 
-Windows PowerShell example: `$env:DB_PASSWORD="your-password"; .\mvnw.cmd spring-boot:run`
+Keep credentials and uploaded proof files out of Git.
+
+To upgrade an existing database, stop the API and back up `student_eval`. Apply each outstanding migration once, in order. For M2 data, start with the [M3 snapshot migration](sql/migrations/003_score_result_snapshot.sql). For M3 or M4 data, apply the [M5 audit trail migration](sql/migrations/005_review_audit_trail.sql). The migration account needs permission to alter tables and create triggers.
+
+An `Unknown column 'reviewer_name'` error can indicate an outstanding M5 migration. After upgrading, check **My Applications** for a saved draft before retrying a failed submission. Reattach any proof that was only selected in the browser.
+
+Review events are append-only. MySQL blocks event updates and deletes, as well as deletion of referenced applications or accounts. Keep foreign key checks enabled and separate schema and trigger administration privileges from the runtime account. Direct SQL inserts remain a trusted database operation. Legacy events keep their actor IDs and display the current account name when an event-time name is unavailable.
+
+</details>
 
 ### 3. Start the frontend
 
-```bash
+Open a second terminal at the repository root. On Windows PowerShell:
+
+```powershell
 cd frontend
-npm install
-npm run dev
+npm.cmd ci
+npm.cmd run dev
 ```
 
-Open <http://localhost:5173> and log in with one of the test accounts below. The Vite dev server
-forwards every `/api` request to the backend on port 8080, so start the backend first.
+On macOS or Linux, use `npm ci` and `npm run dev`. Open **[http://localhost:5173](http://localhost:5173)**. Vite proxies `/api` to the backend on port 8080.
 
-### 4. Run the tests
+### 4. Try the seeded demo
 
-```bash
-cd backend
-./mvnw test        # uses an in-memory H2 database, MySQL is not needed
-```
+The seeded demo accounts use the password **`123456`**. Use these only with local demo data.
 
-### Quick check
-
-```bash
-curl -X POST http://localhost:8080/api/auth/login \
-     -H "Content-Type: application/json" \
-     -d '{"username":"student","password":"123456"}'
-```
-
-To publish the demo scores, sign in as `advisor` or `admin`, open **Rankings**, select the active
-period and **2024 Computer Science 1**, and click **Recalculate**. The initial totals for Zhang Wei
-and Huang Li are 85.00 and 74.00. Sign in as `student` to see Zhang Wei's breakdown under **My Score**.
-
-## Test accounts
-
-All passwords are `123456`.
-
-| Username | Role | Scope |
-|---|---|---|
-| `admin` | Administrator | all data |
-| `advisor` | Advisor | classes 2024 Computer Science 1 and 2 |
-| `advisor2` | Advisor | class 2024 Software Engineering 1 |
-| `rep` | Class Representative | 2024 Computer Science 1 |
+| Username | Role | Demo scope |
+| --- | --- | --- |
 | `student` | Student | 2024 Computer Science 1 |
+| `rep` | Class representative | 2024 Computer Science 1 |
+| `advisor` | Advisor | 2024 Computer Science 1 and 2 |
+| `advisor2` | Advisor | 2024 Software Engineering 1 |
+| `admin` | Administrator | All classes |
 
-More demo accounts (`rep2`, `rep3`, `stu1003`, `stu1004`, `stu2002`, `stu2003`, `stu3002`, `stu3003`)
-are listed in `sql/seed.sql`.
+To publish the seeded scores, sign in as `advisor`, open **Rankings**, select the active period and **2024 Computer Science 1**, then click **Recalculate**. On the untouched seed, Zhang Wei should show **85.00** and Huang Li **74.00**. Sign in as `student` and open **My Score** to see Zhang Wei's breakdown. More demo accounts are listed in [the seed script](sql/seed.sql).
+
+## Verification
+
+| Check | Command | Run from |
+| --- | --- | --- |
+| Backend tests and package verification | `./mvnw verify` or `.\mvnw.cmd verify` | `backend/` |
+| Frontend lint and build | `npm run lint`, then `npm run build` | `frontend/` |
+
+The Maven suite uses H2. Separate Chrome and REST acceptance runs use disposable MySQL 8 and cover the four roles, audit and bonus-cap changes, and workbook and chart values. GitHub Actions runs backend verification and frontend lint and build on pull requests to `main`. [Verification record](docs/development/TEST_RESULTS.md) · [GitHub Actions](https://github.com/samio5/comprehensive-evaluation-system/actions/workflows/pr-checks.yml)
+
+## Project docs
+
+| Explore | Reference |
+| --- | --- |
+| Requirements and design | [Requirements](docs/requirements/01-requirements-analysis.md) · [Technical design](docs/superpowers/specs/2026-12-15-student-evaluation-system-design.md) |
+| Data model and screens | [ER diagram](docs/design/01-er-diagram.md) · [Workflow diagrams](docs/design/02-flowcharts.md) · [Wireframes](docs/design/03-wireframes.md) |
+| Instructor changes | [CR-6A category caps and CR-6B audit trail](docs/development/CHANGE_REQUESTS.md) |
+| Project progress | [Status](docs/development/PROJECT_STATUS.md) · [Delivery plan](docs/development/MASTER_PLAN.md) · [Handoff](docs/development/HANDOFF.md) |
