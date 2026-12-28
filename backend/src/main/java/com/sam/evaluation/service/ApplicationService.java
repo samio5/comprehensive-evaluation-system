@@ -131,6 +131,7 @@ public class ApplicationService {
      *
      * @throws BusinessException 403 for advisors and admins, 409 with no active period or a duplicate
      */
+    @Transactional
     public ApplicationDetail create(LoginUser user, ApplicationRequest request) {
         if (user.role() != Role.STUDENT && user.role() != Role.CLASS_REP) {
             throw BusinessException.forbidden("Only students can create applications");
@@ -151,6 +152,7 @@ public class ApplicationService {
      *
      * @throws BusinessException 409 if it is under review or was changed in the meantime
      */
+    @Transactional
     public ApplicationDetail update(LoginUser user, Long id, ApplicationRequest request) {
         BonusApplication application = getOwnEditable(user, id);
         if (request.version() == null) {

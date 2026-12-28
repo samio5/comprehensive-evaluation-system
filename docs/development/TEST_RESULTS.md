@@ -1,5 +1,13 @@
 # Verification guide and results
 
+## Windows local application submission on 2026-12-28
+
+The API logged a `BadSqlGrammarException` wrapping MySQL's `Unknown column 'reviewer_name' in 'field list'`. The draft response queried review history after inserting the draft. The old API returned HTTP 500, and the browser stopped before uploading proof or submitting for review. Chrome reproduced the failure against an M4 schema on disposable MySQL 8.0.46. The failed request left a draft with zero attachments.
+
+With draft creation and editing transactional, a repeated failing create left no draft and a failing edit preserved the seeded title and version. Applying the existing M5 migration preserved all 14 review records in the disposable database. Chrome reopened the draft left by the old API, saved a new draft, uploaded and downloaded a synthetic JPEG byte for byte, and verified a submission audit event. On a fresh current schema, Chrome also verified that a new application with a JPEG could be submitted in one click. Java 21 passed 133 Maven tests.
+
+After the operator upgraded and restarted the original local instance, read-only API checks confirmed that the original draft was accessible and that a separate submission had one attachment and an attributed review event. These checks were maintainer verification.
+
 ## Milestone 8 QA closure
 
 The [P-02 investigation](M8_SCORE_RECALCULATION.md) records the original December 24 demo and the disposable replay on application revision `115e38290c13940858036ffadeabf0e1cff974a0`.
